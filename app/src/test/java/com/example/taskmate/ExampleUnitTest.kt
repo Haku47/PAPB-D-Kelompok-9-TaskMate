@@ -592,6 +592,103 @@ class ExampleUnitTest {
         assertTrue(signedUp)
         assertEquals("Success", vm.successMessage)
         assertEquals("John Doe", com.example.taskmate.data.UserManager.currentUser?.fullName)
+
+        // Akun baru untuk siapapun selain akun demo TETAP KOSONG
+        assertEquals(0, com.example.taskmate.data.DummyData.courses.size)
+        assertEquals(0, com.example.taskmate.data.DummyData.tasks.size)
+        assertEquals(0, com.example.taskmate.data.DummyData.schedules.size)
+        assertEquals(0, com.example.taskmate.data.DummyData.finishedTasksCount)
+    }
+
+    @Test
+    fun userAccounts_demoAccountHasDummyData_whileNewAccountRemainsEmpty() {
+        val manager = com.example.taskmate.data.UserManager
+        val dummy = com.example.taskmate.data.DummyData
+
+        // 1. Akun baru registrasi: data HARUS TETAP KOSONG
+        val newRegistered = manager.register("fresh_user", "fresh_user@college.edu", "pass12345", "Fresh Student")
+        assertTrue(newRegistered)
+        assertEquals("fresh_user@college.edu", manager.currentUser?.email)
+        assertEquals(0, dummy.courses.size)
+        assertEquals(0, dummy.tasks.size)
+        assertEquals(0, dummy.schedules.size)
+        assertEquals(0, dummy.finishedTasksCount)
+
+        // 2. Jika akun baru mencoba panggil seedDefaultData, sistem tetap menolak dan membiarkannya kosong
+        dummy.seedDefaultData(force = false)
+        assertEquals(0, dummy.courses.size)
+        assertEquals(0, dummy.tasks.size)
+
+        // 3. Tambah 1 data mata kuliah oleh akun baru
+        dummy.addCourse(
+            com.example.taskmate.data.CourseItem(
+                id = 999,
+                title = "Pemrograman Web",
+                day = "Wednesday",
+                time = "08:00 AM - 10:00 AM",
+                room = "Lab SI"
+            )
+        )
+        assertEquals(1, dummy.courses.size)
+
+        // 4. Beralih / Login ke akun Demo Figma: seluruh data prototipe Figma otomatis termuat lengkap
+        val demoLogin = manager.login("madnessesroman@abcde.xyz", "password123")
+        assertTrue(demoLogin)
+        dummy.loadForUser(manager.currentUser)
+        assertEquals(6, dummy.courses.size)
+        assertEquals(5, dummy.tasks.size)
+        assertEquals(8, dummy.schedules.size)
+        assertEquals(20, dummy.finishedTasksCount)
+
+        // 5. Beralih kembali ke akun baru: datanya tetap terisolasi dan tidak tercampur data dummy Figma
+        val newLogin = manager.login("fresh_user@college.edu", "pass12345")
+        assertTrue(newLogin)
+        dummy.loadForUser(manager.currentUser)
+        assertEquals(1, dummy.courses.size)
+        assertEquals("Pemrograman Web", dummy.courses.first().title)
+        assertEquals(0, dummy.tasks.size)
+    }
+
+    @Test
+    fun signUpViewModel_fillDemoAccount_succeedsWithoutCollisionAndSeedsData() {
+        val vm = com.example.taskmate.ui.viewmodel.SignUpViewModel()
+        var signedUp = false
+
+        // Kosongkan dummy data untuk menguji auto-seeder
+        com.example.taskmate.data.DummyData.clearAllData()
+        assertEquals(0, com.example.taskmate.data.DummyData.courses.size)
+        assertEquals(0, com.example.taskmate.data.DummyData.tasks.size)
+
+        // Isi otomatis dengan akun demo Figma
+        vm.fillDemoAccount()
+        assertEquals("madnessesroman@abcde.xyz", vm.email)
+        assertEquals("Madnesses", vm.firstName)
+        assertEquals("Roman", vm.lastName)
+
+        val result = vm.signUp(
+            errFirstNameRequired = "Front name required",
+            errLastNameRequired = "Back name required",
+            errEmailRequired = "Email required",
+            errInvalidEmail = "Invalid email",
+            errEmailRegistered = "Email registered",
+            errPasswordRequired = "Password required",
+            errPasswordTooShort = "Min 6 chars",
+            errConfirmPasswordRequired = "Confirm password required",
+            errPasswordsDoNotMatch = "Mismatch",
+            msgSuccess = "Success",
+            onSuccess = { signedUp = true }
+        )
+
+        assertTrue(result)
+        assertTrue(signedUp)
+        assertNull(vm.emailError)
+        assertNull(vm.generalError)
+        assertEquals("Success", vm.successMessage)
+        assertEquals("madnessesroman@abcde.xyz", com.example.taskmate.data.UserManager.currentUser?.email)
+
+        // Pastikan auto-seeder otomatis menginjeksi 6 Course dan 5 Task sesuai prototipe Figma
+        assertEquals(6, com.example.taskmate.data.DummyData.courses.size)
+        assertEquals(5, com.example.taskmate.data.DummyData.tasks.size)
     }
 
     @Test
