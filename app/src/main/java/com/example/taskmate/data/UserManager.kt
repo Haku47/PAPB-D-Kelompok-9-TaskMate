@@ -51,6 +51,7 @@ object UserManager {
         scope.launch {
             repo.currentUser.collect { user ->
                 currentUser = user
+                DummyData.loadForUser(user)
             }
         }
     }
@@ -63,7 +64,12 @@ object UserManager {
         return if (repo != null) {
             runBlocking {
                 val result = repo.login(identifier, password)
-                result.isSuccess
+                if (result.isSuccess) {
+                    DummyData.loadForUser(result.getOrNull())
+                    true
+                } else {
+                    false
+                }
             }
         } else {
             // Fallback untuk unit test lokal host JVM tanpa Firebase
@@ -73,6 +79,7 @@ object UserManager {
             }
             if (user != null && password.isNotBlank()) {
                 currentUser = user
+                DummyData.loadForUser(user)
                 true
             } else {
                 false
@@ -88,12 +95,28 @@ object UserManager {
         return if (repo != null) {
             runBlocking {
                 val result = repo.register(username, email, password, fullName)
-                result.isSuccess
+                if (result.isSuccess) {
+                    DummyData.loadForUser(result.getOrNull())
+                    true
+                } else {
+                    false
+                }
             }
         } else {
             // Fallback untuk unit test lokal host JVM tanpa Firebase
             val trimmedUser = username.trim()
             val trimmedEmail = email.trim().lowercase()
+
+            // Jika akun demo resmi Figma yang didaftarkan, langsung set sebagai currentUser yang aktif
+            val isExactDemo = (trimmedUser.equals("madnessesroman", ignoreCase = true) || trimmedUser.isBlank()) &&
+                    trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true)
+            if (isExactDemo) {
+                val demo = defaultUsers.first()
+                currentUser = demo
+                DummyData.loadForUser(demo)
+                return true
+            }
+
             if (isUsernameTaken(trimmedUser) || isEmailRegistered(trimmedEmail)) {
                 return false
             }
@@ -105,6 +128,7 @@ object UserManager {
             )
             users.add(newUser)
             currentUser = newUser
+            DummyData.loadForUser(newUser)
             true
         }
     }
@@ -117,6 +141,7 @@ object UserManager {
             }
         }
         currentUser = null
+        DummyData.loadForUser(null)
     }
 
     fun isUsernameTaken(username: String): Boolean {

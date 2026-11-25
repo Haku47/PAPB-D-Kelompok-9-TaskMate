@@ -330,11 +330,42 @@ object DummyData {
         )
     )
 
+    var currentUserId: String = "demo"
+        private set
+
+    private val inMemoryUserCourses = mutableMapOf<String, List<CourseItem>>()
+    private val inMemoryUserSchedules = mutableMapOf<String, List<CourseItem>>()
+    private val inMemoryUserTasks = mutableMapOf<String, List<TaskItem>>()
+    private val inMemoryUserCounts = mutableMapOf<String, Int>()
+
+    fun isDemoAccount(user: UserAccount?): Boolean {
+        if (user == null) return false
+        val email = user.email.trim().lowercase()
+        val username = user.username.trim().lowercase()
+        return email == "madnessesroman@abcde.xyz" ||
+                username == "madnessesroman" ||
+                email == "admin@taskmate.com" ||
+                username == "admin"
+    }
+
+    fun isDemoIdentifier(identifier: String): Boolean {
+        val trimmed = identifier.trim().lowercase()
+        return trimmed == "madnessesroman@abcde.xyz" ||
+                trimmed == "madnessesroman" ||
+                trimmed == "admin@taskmate.com" ||
+                trimmed == "admin"
+    }
+
     init {
         resetToInitialDefaults()
     }
 
     fun resetToInitialDefaults() {
+        inMemoryUserCourses.clear()
+        inMemoryUserSchedules.clear()
+        inMemoryUserTasks.clear()
+        inMemoryUserCounts.clear()
+        currentUserId = "demo"
         courses.clear()
         courses.addAll(initialCourses)
         schedules.clear()
@@ -342,6 +373,64 @@ object DummyData {
         tasks.clear()
         tasks.addAll(initialTasks)
         finishedTasksCount = 20
+        saveData()
+    }
+
+    /**
+     * Auto / Manual Seeder:
+     * Menyuntikkan template data dummy mata kuliah dan tugas sesuai prototipe Figma.
+     * HANYA disuntikkan secara khusus untuk akun demo resmi Figma.
+     * Untuk akun baru selain akun demo, data HARUS TETAP KOSONG.
+     * @param force Jika true, me-reset dan menimpa dengan data Figma (manual seeder).
+     *              Jika false, hanya melakukan seeding jika daftar saat ini kosong.
+     */
+    fun seedDefaultData(force: Boolean = false, user: UserAccount? = UserManager.currentUser) {
+        val isDemo = user == null || isDemoAccount(user)
+        if (!isDemo) {
+            // Untuk akun baru selain akun demo, pastikan data tetap KOSONG
+            clearAllData()
+            return
+        }
+        if (force || (courses.isEmpty() && tasks.isEmpty())) {
+            currentUserId = "demo"
+            courses.clear()
+            courses.addAll(initialCourses)
+            schedules.clear()
+            schedules.addAll(initialSchedules)
+            tasks.clear()
+            tasks.addAll(initialTasks)
+            finishedTasksCount = 20
+            saveData()
+        }
+    }
+
+    /**
+     * Mengosongkan seluruh data mata kuliah, jadwal, dan tugas.
+     * Digunakan untuk akun baru siapapun agar memulai dari keadaan bersih (kosong).
+     */
+    fun clearAllData() {
+        courses.clear()
+        schedules.clear()
+        tasks.clear()
+        finishedTasksCount = 0
+        saveData()
+    }
+
+    /**
+     * Memuat data khusus untuk sesi pengguna tertentu.
+     * - Jika akun demo: muat atau sediakan data dummy lengkap Figma.
+     * - Jika akun baru / pengguna lain: data tetap KOSONG kecuali jika pengguna tersebut pernah membuat data sendiri.
+     */
+    fun loadForUser(user: UserAccount?) {
+        saveData()
+        if (user == null) {
+            currentUserId = "demo"
+            return
+        }
+        val isDemo = isDemoAccount(user)
+        currentUserId = if (isDemo) "demo" else user.username.ifBlank { user.email }.lowercase()
+        loadDataFromPrefs(currentUserId)
+        saveData()
     }
 
     /**
@@ -352,103 +441,109 @@ object DummyData {
         val db = AppDatabase.getInstance(context)
         database = db
 
-        runBlocking(Dispatchers.IO) {
-            loadFromRoomDatabase(db)
-        }
         UserManager.init(context)
+        loadForUser(UserManager.currentUser)
     }
 
-    private suspend fun loadFromRoomDatabase(db: AppDatabase) {
-        try {
-            // Bersihkan data dummy API acak lama jika ada agar 100% presisi sesuai desain Figma
-            val allDbTasks = db.taskDao().getAllTasksOnce()
-            if (allDbTasks.any { it.id >= 5000 || it.course.contains("API Sync") || it.title.startsWith("Do something") || it.title.startsWith("Memorize") }) {
-                db.taskDao().clearTasks()
-                db.taskDao().insertTasks(initialTasks.map { it.toEntity() })
-            }
+    private fun loadDataFromPrefs(userKey: String = currentUserId) {
+        val key = userKey.ifBlank { "demo" }
+        val isDemo = key == "demo"
+        val sp = prefs
 
-            val dbCourses = db.courseDao().getAllCoursesOnce()
-            val dbSchedules = db.courseDao().getAllSchedulesOnce()
-            val dbTasks = db.taskDao().getAllTasksOnce()
-
-            if (dbCourses.isNotEmpty() || dbSchedules.isNotEmpty() || dbTasks.isNotEmpty()) {
+        if (sp == null) {
+            // Lingkungan Unit Test JVM tanpa Android SharedPreferences
+            if (inMemoryUserCourses.containsKey(key)) {
                 courses.clear()
-                courses.addAll(dbCourses.map { it.toDomain() })
-
+                courses.addAll(inMemoryUserCourses[key] ?: emptyList())
                 schedules.clear()
-                schedules.addAll(dbSchedules.map { it.toDomain() })
-
+                schedules.addAll(inMemoryUserSchedules[key] ?: emptyList())
                 tasks.clear()
-                tasks.addAll(dbTasks.map { it.toDomain() })
-            } else {
-                // Seed initial default data into Room DB
-                db.courseDao().insertCourses(initialCourses.map { it.toEntity(isSchedule = false) })
-                db.courseDao().insertCourses(initialSchedules.map { it.toEntity(isSchedule = true) })
-                db.taskDao().insertTasks(initialTasks.map { it.toEntity() })
-
+                tasks.addAll(inMemoryUserTasks[key] ?: emptyList())
+                finishedTasksCount = inMemoryUserCounts[key] ?: if (isDemo) 20 else 0
+            } else if (isDemo) {
                 courses.clear()
                 courses.addAll(initialCourses)
                 schedules.clear()
                 schedules.addAll(initialSchedules)
                 tasks.clear()
                 tasks.addAll(initialTasks)
+                finishedTasksCount = 20
+            } else {
+                courses.clear()
+                schedules.clear()
+                tasks.clear()
+                finishedTasksCount = 0
             }
-        } catch (_: Exception) {
-            loadDataFromPrefs()
+            return
         }
-    }
 
-    private fun loadDataFromPrefs() {
-        val sp = prefs ?: return
-        val coursesJson = sp.getString("courses", null)
-        val schedulesJson = sp.getString("schedules", null)
-        val tasksJson = sp.getString("tasks", null)
-        finishedTasksCount = sp.getInt("finished_count", 20)
+        val coursesJson = sp.getString("courses_$key", null) ?: if (isDemo) sp.getString("courses", null) else null
+        val schedulesJson = sp.getString("schedules_$key", null) ?: if (isDemo) sp.getString("schedules", null) else null
+        val tasksJson = sp.getString("tasks_$key", null) ?: if (isDemo) sp.getString("tasks", null) else null
+        finishedTasksCount = sp.getInt("finished_count_$key", if (isDemo) sp.getInt("finished_count", 20) else 0)
 
+        courses.clear()
         if (coursesJson != null) {
             try {
-                courses.clear()
                 val arr = JSONArray(coursesJson)
                 for (i in 0 until arr.length()) {
                     val obj = arr.optJSONObject(i)
                     if (obj != null) courses.add(CourseItem.fromJson(obj))
                 }
-            } catch (e: Exception) {
-                courses.clear()
-                courses.addAll(initialCourses)
+            } catch (_: Exception) {
+                if (isDemo) courses.addAll(initialCourses)
             }
+        } else if (isDemo) {
+            courses.addAll(initialCourses)
         }
 
+        schedules.clear()
         if (schedulesJson != null) {
             try {
-                schedules.clear()
                 val arr = JSONArray(schedulesJson)
                 for (i in 0 until arr.length()) {
                     val obj = arr.optJSONObject(i)
                     if (obj != null) schedules.add(CourseItem.fromJson(obj))
                 }
-            } catch (e: Exception) {
-                schedules.clear()
-                schedules.addAll(initialSchedules)
+            } catch (_: Exception) {
+                if (isDemo) schedules.addAll(initialSchedules)
             }
+        } else if (isDemo) {
+            schedules.addAll(initialSchedules)
         }
 
+        tasks.clear()
         if (tasksJson != null) {
             try {
-                tasks.clear()
                 val arr = JSONArray(tasksJson)
                 for (i in 0 until arr.length()) {
                     val obj = arr.optJSONObject(i)
                     if (obj != null) tasks.add(TaskItem.fromJson(obj))
                 }
-            } catch (e: Exception) {
-                tasks.clear()
-                tasks.addAll(initialTasks)
+            } catch (_: Exception) {
+                if (isDemo) tasks.addAll(initialTasks)
             }
+        } else if (isDemo) {
+            tasks.addAll(initialTasks)
         }
     }
 
-    private fun saveData() {
+    fun saveData() {
+        val userKey = currentUserId.ifBlank { "demo" }
+        val isDemo = userKey == "demo"
+
+        // Simpan ke in-memory map
+        inMemoryUserCourses[userKey] = courses.toList()
+        inMemoryUserSchedules[userKey] = schedules.toList()
+        inMemoryUserTasks[userKey] = tasks.toList()
+        inMemoryUserCounts[userKey] = finishedTasksCount
+        if (isDemo) {
+            inMemoryUserCourses["demo"] = courses.toList()
+            inMemoryUserSchedules["demo"] = schedules.toList()
+            inMemoryUserTasks["demo"] = tasks.toList()
+            inMemoryUserCounts["demo"] = finishedTasksCount
+        }
+
         val db = database
         if (db != null) {
             dbScope.launch {
@@ -474,12 +569,20 @@ object DummyData {
             val tasksArr = JSONArray()
             tasks.forEach { tasksArr.put(it.toJson()) }
 
-            sp.edit()
-                .putString("courses", coursesArr.toString())
-                .putString("schedules", schedulesArr.toString())
-                .putString("tasks", tasksArr.toString())
-                .putInt("finished_count", finishedTasksCount)
-                .apply()
+            val editor = sp.edit()
+                .putString("courses_$userKey", coursesArr.toString())
+                .putString("schedules_$userKey", schedulesArr.toString())
+                .putString("tasks_$userKey", tasksArr.toString())
+                .putInt("finished_count_$userKey", finishedTasksCount)
+
+            if (isDemo) {
+                editor.putString("courses", coursesArr.toString())
+                    .putString("schedules", schedulesArr.toString())
+                    .putString("tasks", tasksArr.toString())
+                    .putInt("finished_count", finishedTasksCount)
+            }
+
+            editor.apply()
         } catch (_: Exception) {}
     }
 
