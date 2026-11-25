@@ -36,9 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import com.example.taskmate.data.DummyData
 import com.example.taskmate.data.TaskItem
 import com.example.taskmate.ui.components.AppConfirmDialog
+import com.example.taskmate.ui.components.EmptyStateCard
 import com.example.taskmate.ui.components.TaskItemCard
 import com.example.taskmate.ui.theme.AppThemeColors
 
@@ -134,19 +136,30 @@ fun TasksListScreen(
                 contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(
-                    items = filteredTasks,
-                    key = { it.id }
-                ) { task ->
-                    TaskItemCard(
-                        task = task,
-                        onClick = { onNavigateToTaskDetail(task.id) },
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            taskToDelete = task
-                        },
-                        modifier = Modifier.animateItem()
-                    )
+                if (filteredTasks.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            message = s.noTasksAvailable,
+                            subtitle = s.noTasksHint,
+                            icon = Icons.AutoMirrored.Outlined.Assignment,
+                            onClick = onNavigateToAddTask
+                        )
+                    }
+                } else {
+                    items(
+                        items = filteredTasks,
+                        key = { it.id }
+                    ) { task ->
+                        TaskItemCard(
+                            task = task,
+                            onClick = { onNavigateToTaskDetail(task.id) },
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                taskToDelete = task
+                            },
+                            modifier = Modifier.animateItem()
+                        )
+                    }
                 }
             }
         }

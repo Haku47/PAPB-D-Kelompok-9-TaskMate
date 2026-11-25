@@ -25,7 +25,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import com.example.taskmate.data.DummyData
 import com.example.taskmate.data.TaskItem
 import com.example.taskmate.data.UserManager
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.outlined.CalendarToday
 import com.example.taskmate.ui.components.AppConfirmDialog
+import com.example.taskmate.ui.components.EmptyStateCard
 import com.example.taskmate.ui.components.ScheduleItemCard
 import com.example.taskmate.ui.components.TaskItemCard
 import com.example.taskmate.ui.theme.AppThemeColors
@@ -100,20 +104,30 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(4.dp))
         }
 
-        // 3 Task teratas
-        items(
-            items = DummyData.tasks.take(3),
-            key = { it.id }
-        ) { task ->
-            TaskItemCard(
-                task = task,
-                onClick = { onNavigateToTaskDetail(task.id) },
-                onLongClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    taskToDelete = task
-                },
-                modifier = Modifier.animateItem()
-            )
+        // 3 Task teratas atau Kartu Status Kosong
+        if (DummyData.tasks.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    message = s.noTasksAvailable,
+                    subtitle = s.noTasksHint,
+                    icon = Icons.AutoMirrored.Outlined.Assignment
+                )
+            }
+        } else {
+            items(
+                items = DummyData.tasks.take(3),
+                key = { it.id }
+            ) { task ->
+                TaskItemCard(
+                    task = task,
+                    onClick = { onNavigateToTaskDetail(task.id) },
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        taskToDelete = task
+                    },
+                    modifier = Modifier.animateItem()
+                )
+            }
         }
 
         item {
@@ -134,9 +148,19 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(4.dp))
         }
 
-        // 3 Kartu Jadwal
-        items(homeSchedules) { schedule ->
-            ScheduleItemCard(course = schedule)
+        // 3 Kartu Jadwal atau Kartu Status Kosong
+        if (homeSchedules.isEmpty()) {
+            item {
+                EmptyStateCard(
+                    message = s.noScheduleAvailable,
+                    subtitle = s.noScheduleHint,
+                    icon = Icons.Outlined.CalendarToday
+                )
+            }
+        } else {
+            items(homeSchedules) { schedule ->
+                ScheduleItemCard(course = schedule)
+            }
         }
     }
 }

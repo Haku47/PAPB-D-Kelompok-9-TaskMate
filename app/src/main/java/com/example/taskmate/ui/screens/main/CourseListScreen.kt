@@ -36,10 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.material.icons.outlined.School
 import com.example.taskmate.data.CourseItem
 import com.example.taskmate.data.DummyData
 import com.example.taskmate.ui.components.AppConfirmDialog
 import com.example.taskmate.ui.components.CourseItemCard
+import com.example.taskmate.ui.components.EmptyStateCard
 import com.example.taskmate.ui.theme.AppThemeColors
 
 import com.example.taskmate.ui.theme.strings
@@ -138,19 +140,30 @@ fun CourseListScreen(
                 contentPadding = PaddingValues(top = 4.dp, bottom = 120.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(
-                    items = filteredCourses,
-                    key = { it.id }
-                ) { course ->
-                    CourseItemCard(
-                        course = course,
-                        onClick = { onNavigateToCourseDetail(course.id) },
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            courseToDelete = course
-                        },
-                        modifier = Modifier.animateItem()
-                    )
+                if (filteredCourses.isEmpty()) {
+                    item {
+                        EmptyStateCard(
+                            message = s.noCoursesAvailable,
+                            subtitle = s.noCoursesHint,
+                            icon = Icons.Outlined.School,
+                            onClick = onNavigateToAddCourse
+                        )
+                    }
+                } else {
+                    items(
+                        items = filteredCourses,
+                        key = { it.id }
+                    ) { course ->
+                        CourseItemCard(
+                            course = course,
+                            onClick = { onNavigateToCourseDetail(course.id) },
+                            onLongClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                courseToDelete = course
+                            },
+                            modifier = Modifier.animateItem()
+                        )
+                    }
                 }
             }
         }

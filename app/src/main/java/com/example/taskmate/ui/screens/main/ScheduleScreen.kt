@@ -16,8 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarToday
 import com.example.taskmate.data.DummyData
 import com.example.taskmate.ui.components.CourseTimeHelper
+import com.example.taskmate.ui.components.EmptyStateCard
 import com.example.taskmate.ui.components.ScheduleItemCard
 import com.example.taskmate.ui.theme.AppThemeColors
 
@@ -51,22 +54,33 @@ fun ScheduleScreen() {
             contentPadding = PaddingValues(bottom = 120.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            daysOrder.forEach { dayName ->
-                val coursesForDay = groupedSchedules[dayName]
-                if (!coursesForDay.isNullOrEmpty()) {
-                    item {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = s.translateDay(dayName),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AppThemeColors.textPrimary,
-                            modifier = Modifier.padding(bottom = 2.dp)
-                        )
-                    }
+            val totalSchedulesCount = daysOrder.sumOf { dayName -> groupedSchedules[dayName]?.size ?: 0 }
+            if (totalSchedulesCount == 0) {
+                item {
+                    EmptyStateCard(
+                        message = s.noScheduleAvailable,
+                        subtitle = s.noScheduleHint,
+                        icon = Icons.Outlined.CalendarToday
+                    )
+                }
+            } else {
+                daysOrder.forEach { dayName ->
+                    val coursesForDay = groupedSchedules[dayName]
+                    if (!coursesForDay.isNullOrEmpty()) {
+                        item {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = s.translateDay(dayName),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AppThemeColors.textPrimary,
+                                modifier = Modifier.padding(bottom = 2.dp)
+                            )
+                        }
 
-                    items(coursesForDay) { course ->
-                        ScheduleItemCard(course = course)
+                        items(coursesForDay) { course ->
+                            ScheduleItemCard(course = course)
+                        }
                     }
                 }
             }

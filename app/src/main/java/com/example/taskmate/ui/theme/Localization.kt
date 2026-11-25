@@ -16,6 +16,12 @@ interface AppStrings {
     val activeTasksNotice: (Int) -> String
     val sectionTasks: String
     val sectionSchedule: String
+    val noTasksAvailable: String
+    val noScheduleAvailable: String
+    val noCoursesAvailable: String
+    val noTasksHint: String
+    val noScheduleHint: String
+    val noCoursesHint: String
 
     // Course List
     val courseListTitle: String
@@ -196,9 +202,15 @@ object EnglishStrings : AppStrings {
     override val navProfile = "Profile"
 
     override val greeting = "Hello, Mad!"
-    override val activeTasksNotice: (Int) -> String = { count -> "You've got $count active tasks!" }
+    override val activeTasksNotice: (Int) -> String = { count -> if (count == 0) "You have no active tasks" else "You've got $count active tasks!" }
     override val sectionTasks = "Tasks"
     override val sectionSchedule = "Your Schedule"
+    override val noTasksAvailable = "You have no task available"
+    override val noScheduleAvailable = "You have no schedule available"
+    override val noCoursesAvailable = "You have no course available"
+    override val noTasksHint = "Tap '+' to add your first task"
+    override val noScheduleHint = "Add courses with sessions to see your schedule"
+    override val noCoursesHint = "Tap '+' to add your first course"
 
     override val courseListTitle = "Course List"
     override val searchCoursePlaceholder = "Search course..."
@@ -380,9 +392,15 @@ object IndonesianStrings : AppStrings {
     override val navProfile = "Profil"
 
     override val greeting = "Halo, Mad!"
-    override val activeTasksNotice: (Int) -> String = { count -> "Kamu punya $count tugas aktif!" }
+    override val activeTasksNotice: (Int) -> String = { count -> if (count == 0) "Kamu tidak memiliki tugas aktif" else "Kamu punya $count tugas aktif!" }
     override val sectionTasks = "Tugas"
     override val sectionSchedule = "Jadwal Kamu"
+    override val noTasksAvailable = "Belum ada tugas yang tersedia"
+    override val noScheduleAvailable = "Belum ada jadwal yang tersedia"
+    override val noCoursesAvailable = "Belum ada mata kuliah yang tersedia"
+    override val noTasksHint = "Ketuk '+' untuk menambahkan tugas pertamamu"
+    override val noScheduleHint = "Tambahkan mata kuliah untuk melihat jadwal kuliahmu"
+    override val noCoursesHint = "Ketuk '+' untuk menambahkan mata kuliah pertamamu"
 
     override val courseListTitle = "Daftar Mata Kuliah"
     override val searchCoursePlaceholder = "Cari mata kuliah..."
