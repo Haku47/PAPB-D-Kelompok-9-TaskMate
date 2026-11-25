@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A Modern, Cloud-Synchronized Student Task & Course Management Android Application</b><br>
-  <i>Dirancang presisi berbasis Jetpack Compose, Material 3, Hybrid Storage Architecture, Room DB, WorkManager, dan Retrofit Task Sync API</i>
+  <i>Dirancang presisi berbasis Jetpack Compose, Material 3, Hybrid Storage Architecture, Room DB, WorkManager, dan Retrofit API</i>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/UI-Jetpack%20Compose%20M3-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
   <img src="https://img.shields.io/badge/Backend-Firebase%20Auth%20%2B%20Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase" />
   <img src="https://img.shields.io/badge/Local%20DB-Room%20SQLite%20%2B%20DataStore-F4511E?style=for-the-badge&logo=sqlite&logoColor=white" alt="Room Database" />
-  <img src="https://img.shields.io/badge/Unit%20Tests-23%2F23%20Passed-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Tests" />
+  <img src="https://img.shields.io/badge/Unit%20Tests-25%2F25%20Passed-brightgreen?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Tests" />
 </p>
 
 ---
@@ -29,7 +29,7 @@
 | **Target Evaluasi** | Proyek Tugas Kelompok & Ujian Akhir Praktikum (UAP) |
 | **Pola Arsitektur** | MVVM (Model-View-ViewModel) + Repository Pattern + Clean Architecture |
 | **Penyimpanan Data** | **Hybrid Architecture**: Cloud Single Source of Truth + Room SQLite Offline-First Cache |
-| **Cakupan Teori PAPB** | **Sangat Memuaskan (6 Teori Utama Penuh)**: Activity, Navigation, Coroutines, ViewModel, Room DB, & Retrofit Task Sync API |
+| **Cakupan Teori PAPB** | **Sangat Memuaskan (6 dari 7 Teori Terpenuhi)**: Android Activity, Android Navigation, Background Task (Thread, Coroutines & WorkManager), State & ViewModel, Database (Room SQLite & Firebase Firestore), dan Retrofit API |
 
 ---
 
@@ -48,11 +48,11 @@
 
 ## 💡 Tentang TaskMate
 
-**TaskMate** adalah solusi manajemen jadwal perkuliahan dan tugas akademik mahasiswa yang dibangun secara modern dengan **Jetpack Compose (Material 3)**. Aplikasi ini dirancang untuk menjawab tantangan pengelolaan waktu mahasiswa melalui perpaduan sinkronisasi awan terpusat dan keandalan akses offline berbasis **Room Database**, **WorkManager**, dan **Retrofit Task Sync API**.
+**TaskMate** adalah solusi manajemen jadwal perkuliahan dan tugas akademik mahasiswa yang dibangun secara modern dengan **Jetpack Compose (Material 3)**. Aplikasi ini dirancang untuk menjawab tantangan pengelolaan waktu mahasiswa melalui perpaduan sinkronisasi awan terpusat dan keandalan akses offline berbasis **Room Database**, **WorkManager**, dan **Retrofit API**.
 
 ### 🌟 Nilai Unggulan Aplikasi:
 - 🌐 **Sinkronisasi Multi-Perangkat (Cloud)**: Akun pengguna terhubung langsung ke **Firebase Authentication** dan **Cloud Firestore**. Mahasiswa dapat login di perangkat smartphone mana pun dengan data profil yang selalu tersinkronisasi.
-- 🔄 **Retrofit Task Sync API**: Terintegrasi dengan **Retrofit 2 HTTP Client** untuk mensinkronisasikan tugas akademik terbaru secara otomatis dari REST API server ke **Room DB**.
+- 🔄 **Retrofit API**: Terintegrasi dengan **Retrofit 2 HTTP Client** untuk konsumsi data dari REST API server ke **Room DB**.
 - ⚡ **Offline-First & Room SQLite DB**: Sesi aktif, data mata kuliah, dan daftar tugas tersimpan secara terpusat di **Room Database** (3 tabel: `users`, `courses`, `tasks`) dan **DataStore Preferences**.
 - 🔔 **Pengingat Otomatis (WorkManager)**: Latar belakang aplikasi diperkuat dengan **WorkManager** yang secara otomatis mengecek deadline tugas dan mengirimkan notifikasi pengingat.
 - 🎨 **Presisi Desain Figma**: Komponen antarmuka (Clock dial time picker, keyboard entry mode, date picker, kartu mata kuliah, dan dashboard statistik) dirancang presisi sesuai mockup UI/UX.
@@ -75,7 +75,7 @@ TaskMate memisahkan tanggung jawab kode secara terstruktur menggunakan prinsip *
 +-----------------------------------------------------------------------------------+
 |                         Domain & Repository Layer (MVVM)                          |
 |   AuthRepository       : Single Source of Truth Coordinator                       |
-|   TaskSyncRepository   : Retrofit Task Sync API -> Room DB Coordinator            |
+|   TaskSyncRepository   : Retrofit API -> Room DB Coordinator                      |
 |   DummyData & Manager  : Room DB & Memory State Coordinator                       |
 +-----------------------------------------------------------------------------------+
                                           |
@@ -111,8 +111,8 @@ TaskMate memisahkan tanggung jawab kode secara terstruktur menggunakan prinsip *
 - **Interactive Time Picker**: Pemilihan jam mulai dan selesai kuliah menggunakan visual Jam Dial (Clock Face) maupun Input Papan Ketik (Keyboard), mendukung format 12-Jam (AM/PM) dan 24-Jam.
 - **Operasi CRUD**: Tambah mata kuliah baru (*Add Course*), ubah data (*Edit Course*), dan hapus (*Delete Course*).
 
-### 3. ✅ Manajemen Tugas (Tasks, Retrofit REST API & Room DB)
-- **Retrofit Task Sync API**: Pengambilan tugas perkuliahan dari REST API server yang otomatis disinkronisasikan ke dalam Room DB.
+### 3. ✅ Manajemen Tugas (Tasks, Retrofit API & Room DB)
+- **Retrofit API**: Pengambilan tugas perkuliahan dari REST API server yang otomatis disinkronisasikan ke dalam Room DB.
 - **Room SQLite Persistence**: Penyimpanan data tugas terikat pada `TaskEntity` dan `TaskDao`.
 - **Background Task Worker (WorkManager)**: `TaskReminderWorker` mengecek deadline tugas perkuliahan secara teratur dan mengirim notifikasi lokal (*System Notification*).
 - **Monitoring Tenggat Waktu**: Menampilkan sisa hari pengerjaan (*Days Left*), tanggal jatuh tempo (*Due Date*), status tugas (*In Progress* / *Completed*), dan deskripsi lengkap tugas.
@@ -179,7 +179,7 @@ TaskMate/
 │       │       │   │   └── entity/       # UserEntity, CourseEntity, TaskEntity
 │       │       │   ├── remote/
 │       │       │   │   ├── UserRemoteDataSource.kt # Firebase Auth & Firestore
-│       │       │   │   └── api/          # TaskApiService & TaskSyncRepository (Retrofit REST API)
+│       │       │   │   └── api/          # TaskApiService & TaskSyncRepository (Retrofit API)
 │       │       │   └── repository/
 │       │       │       └── AuthRepository.kt # Koordinator Hybrid SSOT
 │       │       │
@@ -196,7 +196,7 @@ TaskMate/
 │       │           └── viewmodel/        # ViewModels untuk seluruh layar
 │       │
 │       └── test/java/com/example/taskmate/
-│           └── ExampleUnitTest.kt        # 23 skenario uji unit otomatis (100% Pass)
+│           └── ExampleUnitTest.kt        # 25 skenario uji unit otomatis (100% Pass)
 │
 ├── build.gradle.kts                      # Konfigurasi Gradle root & dependencies
 └── README.md                             # Dokumentasi resmi proyek
@@ -215,9 +215,9 @@ TaskMate/
 | **Cloud Auth & DB**| Firebase Auth & Firestore | BoM `33.7.0` | Autentikasi dan database terpusat cloud |
 | **Local DB** | AndroidX Room Database | `2.7.0-alpha13` | Persistence SQLite 3 tabel (`users`, `courses`, `tasks`) |
 | **Background Work**| WorkManager KTX | `2.9.1` | Latar belakang asynchronous task & notification worker |
-| **HTTP REST API** | Retrofit 2 & Gson | `2.11.0` | Konsumsi Web API sinkronisasi tugas dari server |
+| **API (HTTP/REST)** | Retrofit 2 & Gson | `2.11.0` | Konsumsi Web API / REST API dari server |
 | **Session** | Jetpack DataStore Preferences | `1.1.1` | Penyimpanan token sesi pengguna |
-| **Testing** | JUnit 4 + AndroidX Test | `4.13.2` | Pengujian logika dan validasi unit (23/23 Pass) |
+| **Testing** | JUnit 4 + AndroidX Test | `4.13.2` | Pengujian logika dan validasi unit (25/25 Pass) |
 
 ---
 
@@ -247,7 +247,7 @@ cd Taskmate
 
 ## 🧪 Hasil Pengujian Unit (Unit Tests)
 
-Pengujian otomatis dijalankan menggunakan JUnit 4 pada [`ExampleUnitTest.kt`](file:///D:/Project/Mobile/PAPB-D-Kelompok-9-TaskMate/app/src/test/java/com/example/taskmate/ExampleUnitTest.kt) dengan hasil **23/23 Lulus (100% Pass)**:
+Pengujian otomatis dijalankan menggunakan JUnit 4 pada [`ExampleUnitTest.kt`](app/src/test/java/com/example/taskmate/ExampleUnitTest.kt) dengan hasil **25/25 Lulus (100% Pass)**:
 
 | No | Nama Skenario Uji | Domain Pengujian | Status |
 | :---: | :--- | :--- | :---: |
@@ -273,7 +273,9 @@ Pengujian otomatis dijalankan menggunakan JUnit 4 pada [`ExampleUnitTest.kt`](fi
 | 20 | `signUpViewModel_validationsAndSuccess` | Validasi ViewModel Pendaftaran & Nama Lengkap | ✅ PASS |
 | 21 | `roomEntities_courseAndTaskMappers_areLossless` | Pemetaan & Konversi Lossless Room Entities | ✅ PASS |
 | 22 | `backgroundWorker_nameAndConstant_areCorrect` | Verifikasi Konstanta WorkManager Worker | ✅ PASS |
-| 23 | `retrofitTaskSyncRepository_handlesOfflineAndMapper` | Retrofit REST API Task Sync -> Room DB | ✅ PASS |
+| 23 | `retrofitTaskSyncRepository_handlesOfflineAndMapper` | Retrofit API (REST API Task Sync -> Room DB) | ✅ PASS |
+| 24 | `signUpViewModel_fillDemoAccount_succeedsWithoutCollisionAndSeedsData` | Registrasi Akun Demo Figma Bebas Collision & Auto-Seeder | ✅ PASS |
+| 25 | `userAccounts_demoAccountHasDummyData_whileNewAccountRemainsEmpty` | Isolasi Data: Akun Demo Penuh Figma vs Akun Baru Bersih Kosong | ✅ PASS |
 
 ---
 
