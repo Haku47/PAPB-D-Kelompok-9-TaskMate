@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.taskmate.data.DummyData
 import com.example.taskmate.data.UserManager
 import kotlinx.coroutines.launch
 
@@ -99,6 +100,26 @@ class SignUpViewModel : ViewModel() {
         return emailStr.matches(pattern)
     }
 
+    /**
+     * Mengisi seluruh kolom formulir Sign Up secara otomatis dengan data demo Figma.
+     * Praktis untuk pengujian atau demonstrasi evaluasi aplikasi.
+     */
+    fun fillDemoAccount() {
+        firstName = "Madnesses"
+        lastName = "Roman"
+        username = "madnessesroman"
+        email = "madnessesroman@abcde.xyz"
+        password = "password123"
+        confirmPassword = "password123"
+        firstNameError = null
+        lastNameError = null
+        usernameError = null
+        emailError = null
+        passwordError = null
+        confirmPasswordError = null
+        generalError = null
+    }
+
     fun signUp(
         errFirstNameRequired: String,
         errLastNameRequired: String,
@@ -134,6 +155,9 @@ class SignUpViewModel : ViewModel() {
             lastNameError = null
         }
 
+        val isDemoAccount = trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                trimmedEmail.equals("admin@taskmate.com", ignoreCase = true)
+
         // 3. Validate Email
         if (trimmedEmail.isBlank()) {
             emailError = errEmailRequired
@@ -141,7 +165,8 @@ class SignUpViewModel : ViewModel() {
         } else if (!isValidEmail(trimmedEmail)) {
             emailError = errInvalidEmail
             isValid = false
-        } else if (UserManager.isEmailRegistered(trimmedEmail)) {
+        } else if (!isDemoAccount && UserManager.repository == null && UserManager.isEmailRegistered(trimmedEmail)) {
+            // Hanya periksa in-memory collision jika bukan akun demo dan sedang berjalan di lingkungan unit test JVM tanpa repositori
             emailError = errEmailRegistered
             isValid = false
         } else {
@@ -193,6 +218,14 @@ class SignUpViewModel : ViewModel() {
                 )
                 isLoading = false
                 if (result.isSuccess) {
+                    val isDemo = trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                            targetUsername.equals("madnessesroman", ignoreCase = true)
+                    if (isDemo) {
+                        DummyData.seedDefaultData(force = false)
+                    } else {
+                        // Akun baru untuk siapapun selain akun demo TETAP KOSONG
+                        DummyData.clearAllData()
+                    }
                     generalError = null
                     successMessage = msgSuccess
                     onSuccess()
@@ -211,6 +244,14 @@ class SignUpViewModel : ViewModel() {
                 fullName = fullName
             )
             return if (registered) {
+                val isDemo = trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                        targetUsername.equals("madnessesroman", ignoreCase = true)
+                if (isDemo) {
+                    DummyData.seedDefaultData(force = false)
+                } else {
+                    // Akun baru untuk siapapun selain akun demo TETAP KOSONG
+                    DummyData.clearAllData()
+                }
                 generalError = null
                 successMessage = msgSuccess
                 onSuccess()

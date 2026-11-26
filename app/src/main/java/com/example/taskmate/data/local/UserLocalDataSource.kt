@@ -29,6 +29,11 @@ class UserLocalDataSource(
         return userDao.getAnyUser()?.toDomain()
     }
 
+    suspend fun findUserByIdentifier(identifier: String): UserAccount? {
+        val trimmed = identifier.trim()
+        return userDao.findUserByIdentifier(trimmed, trimmed)?.toDomain()
+    }
+
     suspend fun saveUser(user: UserAccount) {
         userDao.insertUser(user.toEntity())
         sessionPreferences.saveSession(user)

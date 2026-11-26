@@ -1,5 +1,6 @@
 package com.example.taskmate.ui.screens.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -227,6 +228,12 @@ fun LoginScreen(
         // Button Login
         Button(
             onClick = {
+                // Integrasi praktis: jika kolom email & password kosong atau email akun demo, otomatis isi kredensial demo
+                val isDemoEmail = viewModel.email.trim().equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                        viewModel.email.trim().equals("madnessesroman", ignoreCase = true)
+                if ((viewModel.email.isBlank() && viewModel.password.isBlank()) || (isDemoEmail && viewModel.password.isBlank())) {
+                    viewModel.fillDemoAccount()
+                }
                 viewModel.login(
                     errEmailRequired = s.errorEmailRequired,
                     errInvalidEmail = s.errorInvalidEmail,

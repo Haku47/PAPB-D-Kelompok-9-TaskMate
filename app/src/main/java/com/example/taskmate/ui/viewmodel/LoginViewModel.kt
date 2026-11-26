@@ -109,6 +109,15 @@ class LoginViewModel : ViewModel() {
                 val result = repo.login(trimmedIdentifier, password)
                 isLoading = false
                 if (result.isSuccess) {
+                    val isDemo = trimmedIdentifier.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                            trimmedIdentifier.equals("madnessesroman", ignoreCase = true) ||
+                            trimmedIdentifier.equals("admin@taskmate.com", ignoreCase = true) ||
+                            trimmedIdentifier.equals("admin", ignoreCase = true)
+                    if (isDemo) {
+                        com.example.taskmate.data.DummyData.seedDefaultData(force = false)
+                    } else {
+                        com.example.taskmate.data.DummyData.loadForUser(UserManager.currentUser)
+                    }
                     generalError = null
                     onSuccess()
                 } else {
@@ -121,6 +130,15 @@ class LoginViewModel : ViewModel() {
             // Fallback sinkronus untuk JVM Unit Test
             val success = UserManager.login(trimmedIdentifier, password)
             return if (success) {
+                val isDemo = trimmedIdentifier.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                        trimmedIdentifier.equals("madnessesroman", ignoreCase = true) ||
+                        trimmedIdentifier.equals("admin@taskmate.com", ignoreCase = true) ||
+                        trimmedIdentifier.equals("admin", ignoreCase = true)
+                if (isDemo) {
+                    com.example.taskmate.data.DummyData.seedDefaultData(force = false)
+                } else {
+                    com.example.taskmate.data.DummyData.loadForUser(UserManager.currentUser)
+                }
                 generalError = null
                 onSuccess()
                 true

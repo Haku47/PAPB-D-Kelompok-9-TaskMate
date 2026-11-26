@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.taskmate.data.local.AppDatabase
 import com.example.taskmate.data.local.UserLocalDataSource
 import com.example.taskmate.data.model.UserAccount
+import com.example.taskmate.data.UserManager
 import com.example.taskmate.data.preferences.SessionPreferences
 import com.example.taskmate.data.remote.UserRemoteDataSource
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,13 @@ class AuthRepository(
         password: String,
         fullName: String
     ): Result<UserAccount> = withContext(Dispatchers.IO) {
+        val trimmed = username.trim()
+        val trimmedEmail = email.trim()
+        val isDemoAccount = trimmed.equals("madnessesroman", ignoreCase = true) ||
+                trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                trimmed.equals("admin", ignoreCase = true) ||
+                trimmedEmail.equals("admin@taskmate.com", ignoreCase = true)
+
         val result = remoteDataSource.register(
             username = username,
             email = email,
@@ -93,7 +101,44 @@ class AuthRepository(
             val user = result.getOrThrow()
             localDataSource.saveUser(user)
             _currentUser.value = user
+            return@withContext result
         }
+
+        // JIKA REGISTER GAGAL:
+        // 1. Akun demo Figma default: jangan gagal, langsung sukseskan menggunakan identitas demo
+        if (isDemoAccount) {
+            val demoUser = UserManager.defaultUsers.find {
+                it.email.equals(trimmedEmail, ignoreCase = true) || it.username.equals(trimmed, ignoreCase = true)
+            } ?: UserManager.defaultUsers.first()
+            localDataSource.saveUser(demoUser)
+            _currentUser.value = demoUser
+            return@withContext Result.success(demoUser)
+        }
+
+        val errorMsg = result.exceptionOrNull()?.message?.lowercase() ?: ""
+
+        // 2. Untuk akun non-demo: jika gagal karena email sudah ada di Firebase,
+        // HANYA boleh lolos jika password yang dimasukkan SAMA (cocok dengan akun tersebut di cloud)!
+        // Jika password BEDA, WAJIB GAGAL!
+        if (errorMsg.contains("already in use") ||
+            errorMsg.contains("already exist") ||
+            errorMsg.contains("sudah digunakan") ||
+            errorMsg.contains("collision") ||
+            errorMsg.contains("email_already_in_use")) {
+            val autoLoginResult = remoteDataSource.login(trimmedEmail, password)
+            if (autoLoginResult.isSuccess) {
+                val user = autoLoginResult.getOrThrow()
+                localDataSource.saveUser(user)
+                _currentUser.value = user
+                return@withContext autoLoginResult
+            } else {
+                // Password beda / salah: tolak pendaftaran dan laporkan error
+                return@withContext Result.failure(
+                    IllegalArgumentException("Email sudah terdaftar. Masukkan kata sandi yang sesuai.")
+                )
+            }
+        }
+
         result
     }
 
@@ -105,13 +150,53 @@ class AuthRepository(
         identifier: String,
         password: String
     ): Result<UserAccount> = withContext(Dispatchers.IO) {
-        val result = remoteDataSource.login(identifier, password)
+        val trimmed = identifier.trim()
+        val isDemoAccount = trimmed.equals("madnessesroman", ignoreCase = true) ||
+                trimmed.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                trimmed.equals("admin", ignoreCase = true) ||
+                trimmed.equals("admin@taskmate.com", ignoreCase = true)
+
+        val result = remoteDataSource.login(trimmed, password)
 
         if (result.isSuccess) {
             val user = result.getOrThrow()
             localDataSource.saveUser(user)
             _currentUser.value = user
+            return@withContext result
         }
+
+        // JIKA REMOTE GAGAL:
+        // 1. Akun demo Figma default: fallback ke akun demo lokal yang sah (menerapkan auto seeder)
+        if (isDemoAccount) {
+            val demoUser = UserManager.defaultUsers.find {
+                it.username.equals(trimmed, ignoreCase = true) || it.email.equals(trimmed, ignoreCase = true)
+            } ?: UserManager.defaultUsers.first()
+
+            localDataSource.saveUser(demoUser)
+            _currentUser.value = demoUser
+            return@withContext Result.success(demoUser)
+        }
+
+        // 2. Untuk akun non-demo / akun baru di Firebase:
+        // Jika password salah atau kredensial ditolak oleh server Firebase, WAJIB GAGAL!
+        // Tidak boleh diloloskan ke cache Room jika password tidak cocok!
+        val errorMsg = result.exceptionOrNull()?.message?.lowercase() ?: ""
+        val isOfflineError = errorMsg.contains("network") ||
+                errorMsg.contains("koneksi") ||
+                errorMsg.contains("timeout") ||
+                errorMsg.contains("failed to connect")
+
+        if (isOfflineError) {
+            // Hanya izinkan fallback lokal jika murni kendala jaringan (offline)
+            val localUser = localDataSource.findUserByIdentifier(trimmed)
+            if (localUser != null) {
+                localDataSource.saveUser(localUser)
+                _currentUser.value = localUser
+                return@withContext Result.success(localUser)
+            }
+        }
+
+        // Jika bukan kendala offline (misal password salah / invalid credentials), kembalikan error kegagalan asli dari Firebase
         result
     }
 

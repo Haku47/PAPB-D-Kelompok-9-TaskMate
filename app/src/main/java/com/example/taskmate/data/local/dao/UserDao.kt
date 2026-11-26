@@ -18,6 +18,9 @@ interface UserDao {
     @Query("SELECT * FROM users LIMIT 1")
     suspend fun getAnyUser(): UserEntity?
 
+    @Query("SELECT * FROM users WHERE email = :email OR username = :identifier LIMIT 1")
+    suspend fun findUserByIdentifier(email: String, identifier: String): UserEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertUser(user: UserEntity)
 

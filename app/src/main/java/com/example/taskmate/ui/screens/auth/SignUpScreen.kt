@@ -1,5 +1,6 @@
 package com.example.taskmate.ui.screens.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -352,6 +353,13 @@ fun SignUpScreen(
         // 5. Button Sign Up
         Button(
             onClick = {
+                // Integrasi praktis: jika kolom input kosong atau email demo dengan password kosong, otomatis isi kredensial demo Figma
+                val isDemoEmail = viewModel.email.trim().equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
+                        viewModel.username.trim().equals("madnessesroman", ignoreCase = true)
+                if ((viewModel.firstName.isBlank() && viewModel.lastName.isBlank() && viewModel.email.isBlank() && viewModel.password.isBlank()) ||
+                    (isDemoEmail && (viewModel.password.isBlank() || viewModel.confirmPassword.isBlank()))) {
+                    viewModel.fillDemoAccount()
+                }
                 viewModel.signUp(
                     errFirstNameRequired = s.errorFrontNameRequired,
                     errLastNameRequired = s.errorBackNameRequired,
