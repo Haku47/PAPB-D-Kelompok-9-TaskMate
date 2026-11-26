@@ -425,6 +425,7 @@ object DummyData {
         saveData()
         if (user == null) {
             currentUserId = "demo"
+            loadDataFromPrefs("demo")
             return
         }
         val isDemo = isDemoAccount(user)
@@ -525,6 +526,14 @@ object DummyData {
             }
         } else if (isDemo) {
             tasks.addAll(initialTasks)
+        }
+
+        // Pulihkan data prototipe Figma jika cache akun demo sempat tersimpan kosong
+        if (isDemo && courses.isEmpty() && schedules.isEmpty() && tasks.isEmpty()) {
+            courses.addAll(initialCourses)
+            schedules.addAll(initialSchedules)
+            tasks.addAll(initialTasks)
+            if (finishedTasksCount == 0) finishedTasksCount = 20
         }
     }
 

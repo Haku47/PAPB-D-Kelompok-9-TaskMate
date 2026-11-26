@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.taskmate.data.TaskItem
 import com.example.taskmate.data.local.AppDatabase
 import com.example.taskmate.data.local.entity.toEntity
+import com.example.taskmate.ui.components.TaskDateHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -18,13 +19,15 @@ class TaskSyncRepository(
             if (response.isSuccessful && response.body() != null) {
                 val remoteTasks = response.body()!!.todos
                 val convertedTasks = remoteTasks.mapIndexed { index, dto ->
+                    val dueDate = "Due Friday, Oct 16\n11:59 PM"
+                    val status = if (dto.completed) "Finished" else "In Progress"
                     TaskItem(
                         id = 5000 + dto.id,
                         title = "Assignment ${index + 1}: ${dto.todo.take(15)}",
                         course = "Course A",
-                        daysLeft = if (dto.completed) "Completed" else "7 Days left",
-                        dueDate = "Due Friday, Oct 16\n11:59 PM",
-                        status = if (dto.completed) "Finished" else "In Progress",
+                        daysLeft = TaskDateHelper.calculateDaysLeft(dueDate, status),
+                        dueDate = dueDate,
+                        status = status,
                         description = "Complete the exercise assigned in class and upload the report before the deadline."
                     )
                 }

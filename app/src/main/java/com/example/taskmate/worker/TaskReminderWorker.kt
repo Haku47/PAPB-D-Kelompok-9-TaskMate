@@ -15,7 +15,9 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.taskmate.R
+import com.example.taskmate.data.DummyData
 import com.example.taskmate.data.local.AppDatabase
+import com.example.taskmate.ui.components.TaskDateHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
@@ -33,9 +35,18 @@ class TaskReminderWorker(
 
             if (pendingTasks.isNotEmpty()) {
                 val nextTask = pendingTasks.first()
+                val dynamicDaysLeft = if (DummyData.currentUserId == "demo") {
+                    nextTask.daysLeft
+                } else {
+                    TaskDateHelper.calculateDaysLeft(
+                        dueDate = nextTask.dueDate,
+                        status = nextTask.status,
+                        fallback = nextTask.daysLeft
+                    )
+                }
                 sendNotification(
                     title = "Pengingat Tugas TaskMate 📌",
-                    message = "Tugas '${nextTask.title}' (${nextTask.course}) deadline: ${nextTask.daysLeft}"
+                    message = "Tugas '${nextTask.title}' (${nextTask.course}) deadline: $dynamicDaysLeft"
                 )
             }
             ListenableWorker.Result.success()

@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.taskmate.data.DummyData
 import com.example.taskmate.data.TaskItem
+import com.example.taskmate.ui.components.TaskDateHelper
 
 class AddTaskViewModel : ViewModel() {
     var taskTitle by mutableStateOf("")
@@ -125,11 +126,17 @@ class AddTaskViewModel : ViewModel() {
         // Menggabungkan Tanggal dan Waktu menjadi satu format tenggat waktu utuh
         val finalDueDate = combinedDueDate
 
+        val daysLeftValue = if (DummyData.currentUserId == "demo") {
+            "7 Days left"
+        } else {
+            TaskDateHelper.calculateDaysLeft(finalDueDate)
+        }
+
         val newTask = TaskItem(
             id = DummyData.generateTaskId(),
             title = taskTitle.trim(),
             course = selectedCourse.trim(),
-            daysLeft = "7 Days left",
+            daysLeft = daysLeftValue,
             dueDate = finalDueDate,
             status = "In Progress",
             description = description.trim()

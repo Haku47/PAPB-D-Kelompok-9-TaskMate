@@ -411,6 +411,10 @@ object IndonesianStrings : AppStrings {
     override val addTaskFab = "Tambah Tugas"
     override val taskBadge = "TUGAS"
     override fun formatDaysLeft(days: String): String = when {
+        days.equals("Due Today", ignoreCase = true) -> "Hari Ini"
+        days.equals("Completed", ignoreCase = true) -> "Selesai"
+        days.contains("days overdue", ignoreCase = true) -> days.replace("days overdue", "hari terlewat", ignoreCase = true)
+        days.contains("day overdue", ignoreCase = true) -> days.replace("day overdue", "hari terlewat", ignoreCase = true)
         days.contains("days left", ignoreCase = true) -> days.replace("days left", "hari lagi", ignoreCase = true)
         days.contains("day left", ignoreCase = true) -> days.replace("day left", "hari lagi", ignoreCase = true)
         else -> days

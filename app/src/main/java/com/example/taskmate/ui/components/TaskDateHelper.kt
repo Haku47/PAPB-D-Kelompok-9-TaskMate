@@ -37,11 +37,17 @@ import com.example.taskmate.ui.theme.AppThemeColors
 import com.example.taskmate.ui.theme.BlueNormal
 import com.example.taskmate.ui.theme.White
 import com.example.taskmate.ui.theme.strings
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.MonthDay
+import java.time.Year
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.math.abs
 
 object TaskDateHelper {
     /**
@@ -94,6 +100,103 @@ object TaskDateHelper {
         } else {
             "Due $d"
         }
+    }
+
+    /**
+     * Menghitung sisa hari secara dinamis dari string dueDate dan status tugas.
+     * Konsisten berkurang setiap hari mengikuti tanggal saat ini.
+     */
+    fun calculateDaysLeft(
+        dueDate: String,
+        status: String = "In Progress",
+        today: LocalDate = LocalDate.now(),
+        fallback: String = "7 Days left"
+    ): String {
+        if (status.equals("Finished", ignoreCase = true) ||
+            status.equals("Completed", ignoreCase = true)
+        ) {
+            return "Completed"
+        }
+
+        val targetDate = parseDueLocalDate(dueDate, today) ?: return fallback.ifBlank { "7 Days left" }
+        val diff = ChronoUnit.DAYS.between(today, targetDate)
+        return when {
+            diff > 1L -> "$diff Days left"
+            diff == 1L -> "1 Day left"
+            diff == 0L -> "Due Today"
+            diff == -1L -> "1 Day overdue"
+            else -> "${-diff} Days overdue"
+        }
+    }
+
+    /**
+     * Mengurai bagian tanggal dari dueDate (misal "Due Sunday, Nov 1\n11:59 PM")
+     * menjadi LocalDate yang sesuai.
+     */
+    fun parseDueLocalDate(rawDueDate: String, today: LocalDate = LocalDate.now()): LocalDate? {
+        val datePart = parseDueDate(rawDueDate).first.trim()
+        if (datePart.isBlank()) return null
+
+        if (datePart.equals("Today", ignoreCase = true)) return today
+        if (datePart.equals("Tomorrow", ignoreCase = true)) return today.plusDays(1)
+
+        val explicitYearFormatters = listOf(
+            DateTimeFormatter.ISO_LOCAL_DATE,
+            DateTimeFormatter.ofPattern("EEEE, MMM d, yyyy", Locale.US),
+            DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.US),
+            DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US),
+            DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US),
+            DateTimeFormatter.ofPattern("d MMM yyyy", Locale.US)
+        )
+        for (formatter in explicitYearFormatters) {
+            try {
+                return LocalDate.parse(datePart, formatter)
+            } catch (_: Exception) {
+            }
+        }
+
+        val expectedDayOfWeek: DayOfWeek?
+        val monthDayStr: String
+        if (datePart.contains(",")) {
+            val dayName = datePart.substringBefore(",").trim()
+            expectedDayOfWeek = DayOfWeek.entries.firstOrNull {
+                it.getDisplayName(TextStyle.FULL, Locale.US).equals(dayName, ignoreCase = true) ||
+                    it.getDisplayName(TextStyle.SHORT, Locale.US).equals(dayName, ignoreCase = true)
+            }
+            monthDayStr = datePart.substringAfter(",").trim()
+        } else {
+            expectedDayOfWeek = null
+            monthDayStr = datePart
+        }
+
+        val monthDayFormatters = listOf(
+            DateTimeFormatter.ofPattern("MMM d", Locale.US),
+            DateTimeFormatter.ofPattern("MMMM d", Locale.US),
+            DateTimeFormatter.ofPattern("d MMM", Locale.US),
+            DateTimeFormatter.ofPattern("d MMMM", Locale.US)
+        )
+        val monthDay = monthDayFormatters.firstNotNullOfOrNull { formatter ->
+            try {
+                MonthDay.parse(monthDayStr, formatter)
+            } catch (_: Exception) {
+                null
+            }
+        } ?: return null
+
+        val candidates = listOf(today.year - 1, today.year, today.year + 1)
+            .filter { Year.of(it).isValidMonthDay(monthDay) }
+            .map { monthDay.atYear(it) }
+
+        if (candidates.isEmpty()) return null
+
+        val matchingDayCandidates = if (expectedDayOfWeek != null) {
+            candidates.filter { it.dayOfWeek == expectedDayOfWeek }
+        } else {
+            emptyList()
+        }
+
+        val pool = matchingDayCandidates.ifEmpty { candidates }
+        return pool.minByOrNull { abs(ChronoUnit.DAYS.between(today, it)) }
     }
 }
 

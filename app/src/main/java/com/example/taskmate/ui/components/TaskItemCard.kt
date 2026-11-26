@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.taskmate.data.DummyData
 import com.example.taskmate.data.TaskItem
 import com.example.taskmate.ui.theme.AppThemeColors
 import com.example.taskmate.ui.theme.BlueLight
@@ -95,8 +96,17 @@ fun TaskItemCard(
                     shape = RoundedCornerShape(6.dp),
                     color = badgeBg
                 ) {
+                    val dynamicDaysLeft = if (DummyData.currentUserId == "demo") {
+                        task.daysLeft
+                    } else {
+                        TaskDateHelper.calculateDaysLeft(
+                            dueDate = task.dueDate,
+                            status = task.status,
+                            fallback = task.daysLeft
+                        )
+                    }
                     Text(
-                        text = s.formatDaysLeft(task.daysLeft),
+                        text = s.formatDaysLeft(dynamicDaysLeft),
                         fontSize = 10.sp,
                         color = badgeTextColor,
                         fontWeight = FontWeight.SemiBold,

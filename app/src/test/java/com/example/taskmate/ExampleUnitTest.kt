@@ -647,6 +647,15 @@ class ExampleUnitTest {
         assertEquals(1, dummy.courses.size)
         assertEquals("Pemrograman Web", dummy.courses.first().title)
         assertEquals(0, dummy.tasks.size)
+
+        // 6. Logout dari akun baru lalu login ke akun Demo: data Figma demo tetap utuh
+        manager.logout()
+        assertTrue(manager.login("madnessesroman@abcde.xyz", "password123"))
+        dummy.loadForUser(manager.currentUser)
+        assertEquals(6, dummy.courses.size)
+        assertEquals(5, dummy.tasks.size)
+        assertEquals(8, dummy.schedules.size)
+        assertEquals(20, dummy.finishedTasksCount)
     }
 
     @Test
@@ -733,5 +742,56 @@ class ExampleUnitTest {
     fun retrofitTaskSyncRepository_handlesOfflineAndMapper() {
         val repo = com.example.taskmate.data.remote.api.TaskSyncRepository()
         assertNotNull(repo)
+    }
+
+    @Test
+    fun taskDateHelper_calculateDaysLeft_decreasesConsistently() {
+        val helper = com.example.taskmate.ui.components.TaskDateHelper
+        val dueDate = "Due Sunday, Nov 1\n11:59 PM"
+
+        assertEquals(
+            "7 Days left",
+            helper.calculateDaysLeft(dueDate, today = java.time.LocalDate.of(2026, 10, 25))
+        )
+        assertEquals(
+            "3 Days left",
+            helper.calculateDaysLeft(dueDate, today = java.time.LocalDate.of(2026, 10, 29))
+        )
+        assertEquals(
+            "1 Day left",
+            helper.calculateDaysLeft(dueDate, today = java.time.LocalDate.of(2026, 10, 31))
+        )
+        assertEquals(
+            "Due Today",
+            helper.calculateDaysLeft(dueDate, today = java.time.LocalDate.of(2026, 11, 1))
+        )
+        assertEquals(
+            "1 Day overdue",
+            helper.calculateDaysLeft(dueDate, today = java.time.LocalDate.of(2026, 11, 2))
+        )
+        assertEquals(
+            "25 Days overdue",
+            helper.calculateDaysLeft(dueDate, today = java.time.LocalDate.of(2026, 11, 26))
+        )
+        assertEquals(
+            "Completed",
+            helper.calculateDaysLeft(dueDate, status = "Finished", today = java.time.LocalDate.of(2026, 11, 1))
+        )
+    }
+
+    @Test
+    fun taskDateHelper_calculateDaysLeft_yearBoundaryAndIndonesianFormat() {
+        val helper = com.example.taskmate.ui.components.TaskDateHelper
+        assertEquals(
+            "4 Days left",
+            helper.calculateDaysLeft("Due Friday, Jan 1\n11:59 PM", today = java.time.LocalDate.of(2026, 12, 28))
+        )
+
+        val idStrings = com.example.taskmate.ui.theme.IndonesianStrings
+        assertEquals("Hari Ini", idStrings.formatDaysLeft("Due Today"))
+        assertEquals("Selesai", idStrings.formatDaysLeft("Completed"))
+        assertEquals("3 hari lagi", idStrings.formatDaysLeft("3 Days left"))
+        assertEquals("1 hari terlewat", idStrings.formatDaysLeft("1 Day overdue"))
+        assertEquals("5 hari terlewat", idStrings.formatDaysLeft("5 Days overdue"))
     }
 }

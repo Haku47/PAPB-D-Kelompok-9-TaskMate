@@ -136,13 +136,23 @@ class EditTaskViewModel : ViewModel() {
         }
 
         val existing = DummyData.getTaskById(id)
+        val status = existing?.status ?: "In Progress"
+        val daysLeftValue = if (DummyData.currentUserId == "demo") {
+            existing?.daysLeft ?: "7 Days left"
+        } else {
+            TaskDateHelper.calculateDaysLeft(
+                dueDate = combinedDueDate,
+                status = status,
+                fallback = existing?.daysLeft ?: "7 Days left"
+            )
+        }
         val updatedTask = TaskItem(
             id = id,
             title = title.trim(),
             course = selectedCourse.trim(),
-            daysLeft = existing?.daysLeft ?: "7 Days left",
+            daysLeft = daysLeftValue,
             dueDate = combinedDueDate,
-            status = existing?.status ?: "In Progress",
+            status = status,
             description = description.trim()
         )
 
