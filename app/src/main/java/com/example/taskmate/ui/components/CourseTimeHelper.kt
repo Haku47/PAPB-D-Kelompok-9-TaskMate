@@ -56,9 +56,7 @@ enum class TimeFormatMode {
 }
 
 object CourseTimeHelper {
-    /**
-     * Mendeteksi format jam dari string input secara otomatis.
-     */
+    // Deteksi format jam dari string input
     fun detectMode(timeStr: String): TimeFormatMode {
         val lower = timeStr.lowercase()
         return when {
@@ -68,9 +66,7 @@ object CourseTimeHelper {
         }
     }
 
-    /**
-     * Mengubah atau menerapkan mode format (AM, PM, atau 24h / tanpa AM-PM).
-     */
+    // Ubah format waktu ke AM, PM, atau 24 jam
     fun setTimeMode(currentTimeStr: String, targetMode: TimeFormatMode): String {
         // Hapus teks AM/PM sebelumnya jika ada
         val cleanDigits = currentTimeStr
@@ -93,10 +89,7 @@ object CourseTimeHelper {
         }
     }
 
-    /**
-     * Memisahkan string rentang waktu (misal "09:35 AM - 11:15 AM" atau "09:35 - 11:15")
-     * menjadi Pair(startTime, endTime).
-     */
+    // Pisahkan rentang waktu jadi (startTime, endTime)
     fun parseTimeRange(timeRange: String): Pair<String, String> {
         val cleaned = if (timeRange.contains(",")) timeRange.substringAfter(",").trim() else timeRange.trim()
         return if (cleaned.contains("-")) {
@@ -108,9 +101,7 @@ object CourseTimeHelper {
         }
     }
 
-    /**
-     * Menggabungkan startTime dan endTime menjadi string rentang waktu yang rapi.
-     */
+    // Gabungkan jam mulai & selesai
     fun buildTimeRange(start: String, end: String): String {
         val s = start.trim().replace(".", ":")
         val e = end.trim().replace(".", ":")
@@ -121,9 +112,7 @@ object CourseTimeHelper {
         }
     }
 
-    /**
-     * Menormalisasi nama hari (ID atau EN) ke format standar ("Monday", "Tuesday", dsb).
-     */
+    // Normalisasi nama hari ID/EN ke format Inggris ("Monday", dst)
     fun normalizeDay(day: String): String {
         val cleaned = day.trim().lowercase()
         return when {
@@ -139,9 +128,7 @@ object CourseTimeHelper {
         }
     }
 
-    /**
-     * Mem-parse string jam (misal "09:35 AM", "14:10", "09.35", atau "") ke Pair(hour 0-23, minute 0-59).
-     */
+    // Parse string jam ke Pair(jam, menit)
     fun parseHourMinute(timeStr: String): Pair<Int, Int> {
         if (timeStr.isBlank()) return Pair(9, 0)
         val isPm = timeStr.lowercase().contains("pm")
@@ -159,9 +146,7 @@ object CourseTimeHelper {
         return Pair(hour.coerceIn(0, 23), minute.coerceIn(0, 59))
     }
 
-    /**
-     * Format jam dan menit ke string "hh:mm AM/PM" (atau "HH:mm" jika 24-jam).
-     */
+    // Format jam & menit ke "hh:mm AM/PM" atau "HH:mm"
     fun formatTime(hour: Int, minute: Int, is24Hour: Boolean = false): String {
         return if (is24Hour) {
             String.format(java.util.Locale.US, "%02d:%02d", hour, minute)
@@ -178,15 +163,7 @@ object CourseTimeHelper {
     }
 }
 
-/**
- * Dialog Jam Interaktif Sesuai Saran Umar:
- * Sisi A: Mode Dial (Jarum Jam analog interaktif)
- * Sisi B: Mode Keyboard (Ketik Manual jam & menit dengan mudah)
- * Fitur:
- * - Segmented toggle 12-Hour (AM/PM) vs 24-Hour
- * - Tombol beralih di pojok kiri bawah (Ikon Keyboard / Ikon Jam)
- * - Tombol Cancel & OK
- */
+// Dialog pemilih jam (support mode dial & ketik manual, 12h/24h)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTimePickerDialog(
@@ -419,10 +396,7 @@ fun AppTimePickerDialog(
     }
 }
 
-/**
- * Komponen Input Waktu Kursus/Sesi.
- * Menggantikan pengetikan manual dengan tempat jam (Clock Picker dialog interaktif).
- */
+// Input jam sesi kuliah (klik untuk buka dialog pemilih jam)
 @Composable
 fun CourseTimeInputField(
     label: String,

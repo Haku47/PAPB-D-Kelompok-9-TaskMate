@@ -127,7 +127,7 @@ class LoginViewModel : ViewModel() {
             }
             return true
         } else {
-            // Fallback sinkronus untuk JVM Unit Test
+            // Mode unit test tanpa Firebase
             val success = UserManager.login(trimmedIdentifier, password)
             return if (success) {
                 val isDemo = trimmedIdentifier.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||

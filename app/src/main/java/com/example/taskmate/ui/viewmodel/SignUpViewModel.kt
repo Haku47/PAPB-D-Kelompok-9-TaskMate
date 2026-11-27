@@ -100,10 +100,7 @@ class SignUpViewModel : ViewModel() {
         return emailStr.matches(pattern)
     }
 
-    /**
-     * Mengisi seluruh kolom formulir Sign Up secara otomatis dengan data demo Figma.
-     * Praktis untuk pengujian atau demonstrasi evaluasi aplikasi.
-     */
+    // Isi form daftar otomatis dengan akun demo
     fun fillDemoAccount() {
         firstName = "Madnesses"
         lastName = "Roman"
@@ -158,7 +155,7 @@ class SignUpViewModel : ViewModel() {
         val isDemoAccount = trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
                 trimmedEmail.equals("admin@taskmate.com", ignoreCase = true)
 
-        // 3. Validate Email
+        // Cek email duplikat di mode unit test
         if (trimmedEmail.isBlank()) {
             emailError = errEmailRequired
             isValid = false
@@ -166,7 +163,6 @@ class SignUpViewModel : ViewModel() {
             emailError = errInvalidEmail
             isValid = false
         } else if (!isDemoAccount && UserManager.repository == null && UserManager.isEmailRegistered(trimmedEmail)) {
-            // Hanya periksa in-memory collision jika bukan akun demo dan sedang berjalan di lingkungan unit test JVM tanpa repositori
             emailError = errEmailRegistered
             isValid = false
         } else {
@@ -223,7 +219,7 @@ class SignUpViewModel : ViewModel() {
                     if (isDemo) {
                         DummyData.seedDefaultData(force = false)
                     } else {
-                        // Akun baru untuk siapapun selain akun demo TETAP KOSONG
+                        // Akun baru mulai dari data kosong
                         DummyData.clearAllData()
                     }
                     generalError = null
@@ -236,7 +232,7 @@ class SignUpViewModel : ViewModel() {
             }
             return true
         } else {
-            // Fallback sinkronus untuk JVM Unit Test
+            // Mode unit test tanpa Firebase
             val registered = UserManager.register(
                 username = targetUsername,
                 email = trimmedEmail,
@@ -249,7 +245,7 @@ class SignUpViewModel : ViewModel() {
                 if (isDemo) {
                     DummyData.seedDefaultData(force = false)
                 } else {
-                    // Akun baru untuk siapapun selain akun demo TETAP KOSONG
+                    // Akun baru mulai dari data kosong
                     DummyData.clearAllData()
                 }
                 generalError = null

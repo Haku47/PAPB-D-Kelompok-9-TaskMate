@@ -180,7 +180,7 @@ fun EditTaskDetailScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 1. Task Title (Mekanisme Validasi ViewModel)
+            // Judul tugas
             Text(
                 text = s.taskTitleLabel,
                 fontSize = 13.sp,
@@ -347,7 +347,7 @@ fun EditTaskDetailScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 4. Description (Mekanisme Validasi ViewModel)
+            // Deskripsi tugas
             Text(
                 text = s.descriptionLabel,
                 fontSize = 13.sp,

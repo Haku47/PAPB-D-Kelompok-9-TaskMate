@@ -20,7 +20,7 @@ class AddCourseViewModel : ViewModel() {
     var courseTitle by mutableStateOf("")
         private set
 
-    // Dua input terpisah yang akan diolah & digabungkan menjadi Nama Lengkap Dosen:
+    // Nama depan & belakang dosen digabung jadi satu
     var lecturerFirstName by mutableStateOf("")
         private set
     var lecturerLastName by mutableStateOf("")
@@ -37,7 +37,7 @@ class AddCourseViewModel : ViewModel() {
         private set
     val sessionErrors = mutableStateListOf(SessionErrorState())
 
-    // Data Olahan / Gabungan:
+    // Nama lengkap dosen & ringkasan jam sesi utama
     val fullLecturerName: String
         get() = "$lecturerFirstName $lecturerLastName".trim()
 
@@ -168,10 +168,8 @@ class AddCourseViewModel : ViewModel() {
             return
         }
 
-        // Penggabungan data (Combined Input):
-        // 1. Nama Dosen: Gabungan dari Nama Depan dan Nama Belakang
+        // Gabungkan nama dosen dan waktu tiap sesi
         val combinedLecturer = fullLecturerName
-        // 2. Waktu Sesi: Gabungan dari Start Time dan End Time
         val courseSessions = sessions.map { it.toCourseSession() }
         val primarySession = courseSessions.firstOrNull()
             ?: CourseSession("Monday", "08:00 AM - 10:00 AM", "Room -")

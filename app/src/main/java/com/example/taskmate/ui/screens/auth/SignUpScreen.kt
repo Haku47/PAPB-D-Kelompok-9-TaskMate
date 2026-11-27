@@ -353,7 +353,7 @@ fun SignUpScreen(
         // 5. Button Sign Up
         Button(
             onClick = {
-                // Integrasi praktis: jika kolom input kosong atau email demo dengan password kosong, otomatis isi kredensial demo Figma
+                // Otomatis isi data demo jika form masih kosong
                 val isDemoEmail = viewModel.email.trim().equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
                         viewModel.username.trim().equals("madnessesroman", ignoreCase = true)
                 if ((viewModel.firstName.isBlank() && viewModel.lastName.isBlank() && viewModel.email.isBlank() && viewModel.password.isBlank()) ||

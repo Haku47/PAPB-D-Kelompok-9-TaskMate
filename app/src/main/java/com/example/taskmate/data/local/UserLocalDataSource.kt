@@ -8,9 +8,7 @@ import com.example.taskmate.data.preferences.SessionPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/**
- * Local Data Source yang mengabstraksi Room Database dan DataStore Preferences.
- */
+// Data source lokal (Room + DataStore)
 class UserLocalDataSource(
     private val userDao: UserDao,
     private val sessionPreferences: SessionPreferences

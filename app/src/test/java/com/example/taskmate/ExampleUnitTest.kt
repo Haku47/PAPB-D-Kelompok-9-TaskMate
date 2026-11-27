@@ -593,7 +593,7 @@ class ExampleUnitTest {
         assertEquals("Success", vm.successMessage)
         assertEquals("John Doe", com.example.taskmate.data.UserManager.currentUser?.fullName)
 
-        // Akun baru untuk siapapun selain akun demo TETAP KOSONG
+        // Akun baru harus mulai dengan data kosong
         assertEquals(0, com.example.taskmate.data.DummyData.courses.size)
         assertEquals(0, com.example.taskmate.data.DummyData.tasks.size)
         assertEquals(0, com.example.taskmate.data.DummyData.schedules.size)
@@ -605,7 +605,7 @@ class ExampleUnitTest {
         val manager = com.example.taskmate.data.UserManager
         val dummy = com.example.taskmate.data.DummyData
 
-        // 1. Akun baru registrasi: data HARUS TETAP KOSONG
+        // Akun baru daftar: data tetap kosong
         val newRegistered = manager.register("fresh_user", "fresh_user@college.edu", "pass12345", "Fresh Student")
         assertTrue(newRegistered)
         assertEquals("fresh_user@college.edu", manager.currentUser?.email)
@@ -614,7 +614,7 @@ class ExampleUnitTest {
         assertEquals(0, dummy.schedules.size)
         assertEquals(0, dummy.finishedTasksCount)
 
-        // 2. Jika akun baru mencoba panggil seedDefaultData, sistem tetap menolak dan membiarkannya kosong
+        // Akun baru tidak boleh terisi dummy data saat seedDefaultData dipanggil
         dummy.seedDefaultData(force = false)
         assertEquals(0, dummy.courses.size)
         assertEquals(0, dummy.tasks.size)
@@ -631,7 +631,7 @@ class ExampleUnitTest {
         )
         assertEquals(1, dummy.courses.size)
 
-        // 4. Beralih / Login ke akun Demo Figma: seluruh data prototipe Figma otomatis termuat lengkap
+        // Login ke akun demo: data dummy demo ikut termuat
         val demoLogin = manager.login("madnessesroman@abcde.xyz", "password123")
         assertTrue(demoLogin)
         dummy.loadForUser(manager.currentUser)
@@ -640,7 +640,7 @@ class ExampleUnitTest {
         assertEquals(8, dummy.schedules.size)
         assertEquals(20, dummy.finishedTasksCount)
 
-        // 5. Beralih kembali ke akun baru: datanya tetap terisolasi dan tidak tercampur data dummy Figma
+        // Kembali ke akun baru: datanya tetap terpisah dari akun demo
         val newLogin = manager.login("fresh_user@college.edu", "pass12345")
         assertTrue(newLogin)
         dummy.loadForUser(manager.currentUser)
@@ -648,7 +648,7 @@ class ExampleUnitTest {
         assertEquals("Pemrograman Web", dummy.courses.first().title)
         assertEquals(0, dummy.tasks.size)
 
-        // 6. Logout dari akun baru lalu login ke akun Demo: data Figma demo tetap utuh
+        // Login ulang ke akun demo: data demo masih ada
         manager.logout()
         assertTrue(manager.login("madnessesroman@abcde.xyz", "password123"))
         dummy.loadForUser(manager.currentUser)
@@ -695,7 +695,7 @@ class ExampleUnitTest {
         assertEquals("Success", vm.successMessage)
         assertEquals("madnessesroman@abcde.xyz", com.example.taskmate.data.UserManager.currentUser?.email)
 
-        // Pastikan auto-seeder otomatis menginjeksi 6 Course dan 5 Task sesuai prototipe Figma
+        // Pastikan akun demo terisi 6 mata kuliah dan 5 tugas
         assertEquals(6, com.example.taskmate.data.DummyData.courses.size)
         assertEquals(5, com.example.taskmate.data.DummyData.tasks.size)
     }

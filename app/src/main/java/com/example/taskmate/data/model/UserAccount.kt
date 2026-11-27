@@ -1,9 +1,6 @@
 package com.example.taskmate.data.model
 
-/**
- * Domain model untuk profil pengguna TaskMate.
- * Tidak menyimpan password demi keamanan data.
- */
+// Data profil user TaskMate (tanpa password)
 data class UserAccount(
     val uid: String = "",
     val username: String = "",

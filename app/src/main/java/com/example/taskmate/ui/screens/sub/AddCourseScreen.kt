@@ -210,7 +210,7 @@ fun AddCourseScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 2. Lecturer Name: Penggabungan data dari dua input (Nama Depan & Nama Belakang)
+            // Nama dosen
             Text(s.lecturerNameLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AppThemeColors.textPrimary)
             Spacer(modifier = Modifier.height(6.dp))
 
@@ -289,7 +289,7 @@ fun AddCourseScreen(
                 }
             }
 
-            // Preview hasil pengolahan gabungan dua input (Nama Depan + Belakang)
+            // Preview nama lengkap dosen
             if (viewModel.fullLecturerName.isNotBlank()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(

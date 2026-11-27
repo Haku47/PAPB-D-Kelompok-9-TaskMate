@@ -175,7 +175,7 @@ fun AddTaskScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 1. Task Title (Mekanisme Validasi ViewModel)
+            // Judul tugas
             Text(s.taskTitleLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AppThemeColors.textPrimary)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(
@@ -212,7 +212,7 @@ fun AddTaskScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 2. Description (Mekanisme Validasi ViewModel)
+            // Deskripsi tugas
             Text(s.descriptionLabel, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AppThemeColors.textPrimary)
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedTextField(

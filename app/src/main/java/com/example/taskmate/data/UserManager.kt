@@ -15,13 +15,13 @@ import kotlinx.coroutines.runBlocking
 
 typealias UserAccount = com.example.taskmate.data.model.UserAccount
 
-// Helper singleton manajemen user & kompatibilitas ke AuthRepository
+// Pengelola sesi user aktif
 object UserManager {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     var repository: AuthRepository? = null
         private set
 
-    // Akun default untuk fallback offline / testing (hanya identitas profil publik, tanpa plaintext password di storage)
+    // Akun default untuk demo & testing lokal
     val defaultUsers = listOf(
         UserAccount(
             uid = "default_user_1",
@@ -37,7 +37,7 @@ object UserManager {
         )
     )
 
-    // In-memory list untuk testing lokal
+    // List lokal untuk unit test
     val users = mutableStateListOf<UserAccount>().apply {
         addAll(defaultUsers)
     }
@@ -56,9 +56,6 @@ object UserManager {
         }
     }
 
-    /**
-     * Login adapter yang memanggil AuthRepository secara aman.
-     */
     fun login(identifier: String, password: String): Boolean {
         val repo = repository
         return if (repo != null) {
@@ -72,7 +69,7 @@ object UserManager {
                 }
             }
         } else {
-            // Fallback untuk unit test lokal host JVM tanpa Firebase
+            // Mode unit test tanpa Firebase
             val trimmed = identifier.trim()
             val user = users.find {
                 it.username.equals(trimmed, ignoreCase = true) || it.email.equals(trimmed, ignoreCase = true)
@@ -87,9 +84,6 @@ object UserManager {
         }
     }
 
-    /**
-     * Register adapter yang memanggil AuthRepository secara aman.
-     */
     fun register(username: String, email: String, password: String, fullName: String = ""): Boolean {
         val repo = repository
         return if (repo != null) {
@@ -103,11 +97,11 @@ object UserManager {
                 }
             }
         } else {
-            // Fallback untuk unit test lokal host JVM tanpa Firebase
+            // Mode unit test tanpa Firebase
             val trimmedUser = username.trim()
             val trimmedEmail = email.trim().lowercase()
 
-            // Jika akun demo resmi Figma yang didaftarkan, langsung set sebagai currentUser yang aktif
+            // Set akun demo sebagai user aktif jika didaftarkan ulang
             val isExactDemo = (trimmedUser.equals("madnessesroman", ignoreCase = true) || trimmedUser.isBlank()) &&
                     trimmedEmail.equals("madnessesroman@abcde.xyz", ignoreCase = true)
             if (isExactDemo) {

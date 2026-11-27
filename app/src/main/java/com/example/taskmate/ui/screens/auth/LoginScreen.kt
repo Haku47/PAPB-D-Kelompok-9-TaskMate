@@ -228,7 +228,7 @@ fun LoginScreen(
         // Button Login
         Button(
             onClick = {
-                // Integrasi praktis: jika kolom email & password kosong atau email akun demo, otomatis isi kredensial demo
+                // Otomatis isi kredensial demo jika form masih kosong
                 val isDemoEmail = viewModel.email.trim().equals("madnessesroman@abcde.xyz", ignoreCase = true) ||
                         viewModel.email.trim().equals("madnessesroman", ignoreCase = true)
                 if ((viewModel.email.isBlank() && viewModel.password.isBlank()) || (isDemoEmail && viewModel.password.isBlank())) {

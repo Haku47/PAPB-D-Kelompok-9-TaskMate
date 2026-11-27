@@ -16,7 +16,7 @@ class AddTaskViewModel : ViewModel() {
     var selectedCourse by mutableStateOf("Course A")
         private set
 
-    // Dua input yang akan diolah & digabungkan menjadi Tenggat Waktu lengkap:
+    // Tanggal & jam deadline terpisah sebelum digabung
     var dueDatePart by mutableStateOf("Friday, Oct 16")
         private set
     var dueTimePart by mutableStateOf("11:59 PM")
@@ -34,7 +34,7 @@ class AddTaskViewModel : ViewModel() {
     var dueTimeError by mutableStateOf<String?>(null)
         private set
 
-    // Data Olahan / Gabungan: Tanggal dan Waktu digabungkan menjadi Tenggat Waktu
+    // Gabungan tanggal & jam deadline
     val combinedDueDate: String
         get() = "Due $dueDatePart\n$dueTimePart"
 
@@ -122,8 +122,7 @@ class AddTaskViewModel : ViewModel() {
             return
         }
 
-        // Penggabungan data (Combined Input):
-        // Menggabungkan Tanggal dan Waktu menjadi satu format tenggat waktu utuh
+        // Gabungkan tanggal & jam tenggat
         val finalDueDate = combinedDueDate
 
         val daysLeftValue = if (DummyData.currentUserId == "demo") {

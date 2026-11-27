@@ -61,7 +61,7 @@ class ForgotPasswordViewModel : ViewModel() {
             }
             return true
         } else {
-            // Fallback sinkronus untuk JVM Unit Test
+            // Mode unit test tanpa Firebase
             if (!UserManager.isEmailRegistered(trimmed)) {
                 emailError = errUserNotFound
                 return false

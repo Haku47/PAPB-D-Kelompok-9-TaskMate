@@ -30,10 +30,7 @@ class UserRemoteDataSource(
         }
     }
 
-    /**
-     * Mendaftarkan akun baru ke Firebase Authentication dan menyimpan profil ke Cloud Firestore.
-     * Menggunakan transaksi aman agar username ter-reserve secara atomik.
-     */
+    // Daftar akun baru ke Firebase Auth + simpan profil ke Firestore
     suspend fun register(
         username: String,
         email: String,
@@ -44,7 +41,7 @@ class UserRemoteDataSource(
         val trimmedUsername = username.trim()
         val usernameKey = trimmedUsername.lowercase()
 
-        // 1. Periksa ketersediaan username di Firestore terlebih dahulu
+        // Cek username di Firestore dulu
         try {
             val usernameDoc = firestore.collection("usernames").document(usernameKey).get().await()
             if (usernameDoc.exists()) {
@@ -55,7 +52,7 @@ class UserRemoteDataSource(
             return Result.failure(Exception("Koneksi gagal saat memeriksa ketersediaan username: ${e.localizedMessage}"))
         }
 
-        // 2. Buat akun di Firebase Authentication
+        // Buat akun Firebase Auth
         val authResult = try {
             auth.createUserWithEmailAndPassword(trimmedEmail, password).await()
         } catch (e: Exception) {
@@ -66,7 +63,7 @@ class UserRemoteDataSource(
             ?: return Result.failure(IllegalStateException("Firebase Auth gagal menghasilkan objek pengguna."))
         val uid = firebaseUser.uid
 
-        // 3. Update Display Name di Firebase Auth
+        // Set display name di Firebase Auth
         try {
             val profileUpdates = UserProfileChangeRequest.Builder()
                 .setDisplayName(fullName.ifBlank { trimmedUsername })
@@ -92,7 +89,7 @@ class UserRemoteDataSource(
             reservedAt = now
         )
 
-        // 4. Simpan profil dan reservasi username di Firestore secara atomik
+        // Simpan profil & reservasi username sekaligus via batch
         return try {
             val batch = firestore.batch()
             val userRef = firestore.collection("users").document(uid)
@@ -104,7 +101,7 @@ class UserRemoteDataSource(
 
             Result.success(userDto.toDomain())
         } catch (e: Exception) {
-            // Mekanisme pemulihan (Rollback akun Firebase Auth jika simpan ke Firestore gagal)
+            // Hapus akun Auth kalau simpan Firestore gagal
             try {
                 firebaseUser.delete().await()
             } catch (_: Exception) {}
@@ -112,10 +109,7 @@ class UserRemoteDataSource(
         }
     }
 
-    /**
-     * Login menggunakan Email atau Username.
-     * Jika input adalah username (tanpa '@'), sistem mencari email terkait di `usernames/{username}` Firestore.
-     */
+    // Login pakai email atau username (kalau username, cari emailnya di Firestore)
     suspend fun login(
         identifier: String,
         password: String
@@ -185,9 +179,7 @@ class UserRemoteDataSource(
         }
     }
 
-    /**
-     * Mengambil profil pengguna dari Cloud Firestore berdasarkan UID.
-     */
+    // Ambil profil user dari Firestore
     suspend fun fetchUserProfile(uid: String): Result<UserAccount> {
         return try {
             val doc = firestore.collection("users").document(uid).get().await()
@@ -201,9 +193,7 @@ class UserRemoteDataSource(
         }
     }
 
-    /**
-     * Mengirim email reset password melalui Firebase Authentication.
-     */
+    // Kirim email reset password via Firebase Auth
     suspend fun sendPasswordResetEmail(email: String): Result<Unit> {
         val trimmedEmail = email.trim()
         return try {

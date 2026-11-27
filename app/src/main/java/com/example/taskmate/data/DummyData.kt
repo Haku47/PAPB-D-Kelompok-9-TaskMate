@@ -376,18 +376,10 @@ object DummyData {
         saveData()
     }
 
-    /**
-     * Auto / Manual Seeder:
-     * Menyuntikkan template data dummy mata kuliah dan tugas sesuai prototipe Figma.
-     * HANYA disuntikkan secara khusus untuk akun demo resmi Figma.
-     * Untuk akun baru selain akun demo, data HARUS TETAP KOSONG.
-     * @param force Jika true, me-reset dan menimpa dengan data Figma (manual seeder).
-     *              Jika false, hanya melakukan seeding jika daftar saat ini kosong.
-     */
+    // Isi data dummy default khusus untuk akun demo
     fun seedDefaultData(force: Boolean = false, user: UserAccount? = UserManager.currentUser) {
         val isDemo = user == null || isDemoAccount(user)
         if (!isDemo) {
-            // Untuk akun baru selain akun demo, pastikan data tetap KOSONG
             clearAllData()
             return
         }
@@ -404,10 +396,7 @@ object DummyData {
         }
     }
 
-    /**
-     * Mengosongkan seluruh data mata kuliah, jadwal, dan tugas.
-     * Digunakan untuk akun baru siapapun agar memulai dari keadaan bersih (kosong).
-     */
+    // Kosongkan semua data mata kuliah, jadwal, dan tugas
     fun clearAllData() {
         courses.clear()
         schedules.clear()
@@ -416,11 +405,7 @@ object DummyData {
         saveData()
     }
 
-    /**
-     * Memuat data khusus untuk sesi pengguna tertentu.
-     * - Jika akun demo: muat atau sediakan data dummy lengkap Figma.
-     * - Jika akun baru / pengguna lain: data tetap KOSONG kecuali jika pengguna tersebut pernah membuat data sendiri.
-     */
+    // Muat data sesuai akun yang login (demo pakai data Figma, akun baru mulai kosong)
     fun loadForUser(user: UserAccount?) {
         saveData()
         if (user == null) {
@@ -434,9 +419,7 @@ object DummyData {
         saveData()
     }
 
-    /**
-     * Menginisialisasi Room Database (SQLite) dan SharedPreferences fallback.
-     */
+    // Inisialisasi Room DB & SharedPreferences
     fun init(context: Context) {
         prefs = context.getSharedPreferences("taskmate_storage", Context.MODE_PRIVATE)
         val db = AppDatabase.getInstance(context)
@@ -452,7 +435,7 @@ object DummyData {
         val sp = prefs
 
         if (sp == null) {
-            // Lingkungan Unit Test JVM tanpa Android SharedPreferences
+            // Mode unit test tanpa SharedPreferences Android
             if (inMemoryUserCourses.containsKey(key)) {
                 courses.clear()
                 courses.addAll(inMemoryUserCourses[key] ?: emptyList())

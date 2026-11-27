@@ -37,11 +37,7 @@ class AuthRepository(
         }
     }
 
-    /**
-     * Memulihkan sesi pengguna:
-     * 1. Cek sesi lokal dari DataStore / Room cache (cepat, mendukung mode offline).
-     * 2. Jika ada koneksi dan Firebase user aktif, perbarui cache lokal dari Firestore.
-     */
+    // Pulihkan sesi dari cache lokal, lalu sinkronkan dengan Firebase jika online
     suspend fun initializeSession() = withContext(Dispatchers.IO) {
         // 1. Baca sesi lokal
         val localSession = localDataSource.sessionFlow.firstOrNull()
@@ -74,9 +70,7 @@ class AuthRepository(
         }
     }
 
-    /**
-     * Mendaftarkan pengguna baru via Firebase Auth + Firestore, lalu menyimpan cache ke Room & DataStore.
-     */
+    // Daftar akun baru via Firebase Auth + Firestore, lalu simpan ke cache lokal
     suspend fun register(
         username: String,
         email: String,
@@ -104,8 +98,8 @@ class AuthRepository(
             return@withContext result
         }
 
-        // JIKA REGISTER GAGAL:
-        // 1. Akun demo Figma default: jangan gagal, langsung sukseskan menggunakan identitas demo
+        // Jika register gagal:
+        // Akun demo langsung masuk menggunakan data lokal demo
         if (isDemoAccount) {
             val demoUser = UserManager.defaultUsers.find {
                 it.email.equals(trimmedEmail, ignoreCase = true) || it.username.equals(trimmed, ignoreCase = true)
@@ -117,9 +111,7 @@ class AuthRepository(
 
         val errorMsg = result.exceptionOrNull()?.message?.lowercase() ?: ""
 
-        // 2. Untuk akun non-demo: jika gagal karena email sudah ada di Firebase,
-        // HANYA boleh lolos jika password yang dimasukkan SAMA (cocok dengan akun tersebut di cloud)!
-        // Jika password BEDA, WAJIB GAGAL!
+        // Untuk akun baru: jika email sudah ada di Firebase, boleh auto-login hanya jika password cocok
         if (errorMsg.contains("already in use") ||
             errorMsg.contains("already exist") ||
             errorMsg.contains("sudah digunakan") ||
@@ -142,10 +134,7 @@ class AuthRepository(
         result
     }
 
-    /**
-     * Login via Firebase Auth (bisa menggunakan Email atau Username),
-     * mengambil data profil dari Firestore, dan memperbarui cache Room & DataStore.
-     */
+    // Login via Firebase Auth (email/username), lalu perbarui cache lokal
     suspend fun login(
         identifier: String,
         password: String
@@ -165,8 +154,7 @@ class AuthRepository(
             return@withContext result
         }
 
-        // JIKA REMOTE GAGAL:
-        // 1. Akun demo Figma default: fallback ke akun demo lokal yang sah (menerapkan auto seeder)
+        // Jika login remote gagal, akun demo tetap bisa masuk offline
         if (isDemoAccount) {
             val demoUser = UserManager.defaultUsers.find {
                 it.username.equals(trimmed, ignoreCase = true) || it.email.equals(trimmed, ignoreCase = true)
@@ -177,9 +165,7 @@ class AuthRepository(
             return@withContext Result.success(demoUser)
         }
 
-        // 2. Untuk akun non-demo / akun baru di Firebase:
-        // Jika password salah atau kredensial ditolak oleh server Firebase, WAJIB GAGAL!
-        // Tidak boleh diloloskan ke cache Room jika password tidak cocok!
+        // Untuk akun non-demo, tolak login jika password salah; fallback lokal hanya jika offline
         val errorMsg = result.exceptionOrNull()?.message?.lowercase() ?: ""
         val isOfflineError = errorMsg.contains("network") ||
                 errorMsg.contains("koneksi") ||
@@ -196,29 +182,23 @@ class AuthRepository(
             }
         }
 
-        // Jika bukan kendala offline (misal password salah / invalid credentials), kembalikan error kegagalan asli dari Firebase
+        // Selain gangguan jaringan, kembalikan error asli dari Firebase
         result
     }
 
-    /**
-     * Mengirim link reset password ke email pengguna melalui Firebase Authentication.
-     */
+    // Kirim email reset password via Firebase Auth
     suspend fun sendPasswordReset(email: String): Result<Unit> = withContext(Dispatchers.IO) {
         remoteDataSource.sendPasswordResetEmail(email)
     }
 
-    /**
-     * Logout pengguna: keluar dari Firebase Auth dan bersihkan sesi aktif.
-     */
+    // Logout dan hapus sesi lokal
     suspend fun logout() = withContext(Dispatchers.IO) {
         remoteDataSource.logout()
         localDataSource.clearSession()
         _currentUser.value = null
     }
 
-    /**
-     * Memeriksa apakah username masih tersedia di Cloud Firestore.
-     */
+    // Cek ketersediaan username di Firestore
     suspend fun isUsernameAvailable(username: String): Boolean = withContext(Dispatchers.IO) {
         remoteDataSource.isUsernameAvailable(username)
     }

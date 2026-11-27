@@ -50,9 +50,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 object TaskDateHelper {
-    /**
-     * Memformat epoch millis (UTC) menjadi string tanggal e.g. "Friday, Oct 16"
-     */
+    // Format epoch millis ke teks tanggal, misal "Friday, Oct 16"
     fun formatDate(millis: Long?, pattern: String = "EEEE, MMM d"): String {
         if (millis == null) return ""
         return try {
@@ -64,10 +62,7 @@ object TaskDateHelper {
         }
     }
 
-    /**
-     * Memisahkan string dueDate lengkap (misal "Due Friday, Oct 16\n11:59 PM")
-     * menjadi Pair(datePart, timePart), e.g. ("Friday, Oct 16", "11:59 PM").
-     */
+    // Pisahkan string dueDate jadi (tanggal, jam)
     fun parseDueDate(rawDueDate: String): Pair<String, String> {
         val cleaned = rawDueDate.replace(Regex("(?i)^due\\s*"), "").trim()
         return if (cleaned.contains("\n")) {
@@ -88,10 +83,7 @@ object TaskDateHelper {
         }
     }
 
-    /**
-     * Menggabungkan tanggal dan waktu menjadi format dueDate standar Taskmate:
-     * "Due Friday, Oct 16\n11:59 PM"
-     */
+    // Gabungkan tanggal & jam jadi format dueDate standar
     fun buildDueDate(datePart: String, timePart: String): String {
         val d = datePart.replace(Regex("(?i)^due\\s*"), "").trim()
         val t = timePart.trim()
@@ -102,10 +94,7 @@ object TaskDateHelper {
         }
     }
 
-    /**
-     * Menghitung sisa hari secara dinamis dari string dueDate dan status tugas.
-     * Konsisten berkurang setiap hari mengikuti tanggal saat ini.
-     */
+    // Hitung sisa hari dari string dueDate dan status tugas
     fun calculateDaysLeft(
         dueDate: String,
         status: String = "In Progress",
@@ -129,10 +118,7 @@ object TaskDateHelper {
         }
     }
 
-    /**
-     * Mengurai bagian tanggal dari dueDate (misal "Due Sunday, Nov 1\n11:59 PM")
-     * menjadi LocalDate yang sesuai.
-     */
+    // Ambil tanggal dari string dueDate
     fun parseDueLocalDate(rawDueDate: String, today: LocalDate = LocalDate.now()): LocalDate? {
         val datePart = parseDueDate(rawDueDate).first.trim()
         if (datePart.isBlank()) return null
@@ -200,10 +186,7 @@ object TaskDateHelper {
     }
 }
 
-/**
- * Dialog Kalender Interaktif (Date Picker Dialog) Material 3.
- * Memudahkan pengguna memilih tanggal tanpa mengetik manual.
- */
+// Date picker dialog untuk pilih tanggal deadline
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppDatePickerDialog(
@@ -273,11 +256,7 @@ fun AppDatePickerDialog(
     }
 }
 
-/**
- * Komponen Input Tanggal Tugas (Task Date Input Field).
- * Menampilkan kolom read-only dengan ikon kalender 📅.
- * Ketika diklik, langsung membuka kalender interaktif DatePickerDialog.
- */
+// Input tanggal tugas (klik untuk buka kalender)
 @Composable
 fun TaskDateInputField(
     label: String,

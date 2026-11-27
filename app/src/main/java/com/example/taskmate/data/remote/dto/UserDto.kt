@@ -2,10 +2,7 @@ package com.example.taskmate.data.remote.dto
 
 import com.example.taskmate.data.model.UserAccount
 
-/**
- * Data Transfer Object (DTO) untuk dokumen di Cloud Firestore collection `users/{uid}`.
- * Tidak menyimpan password demi keamanan data cloud.
- */
+// DTO dokumen user di Firestore collection users/{uid}
 data class UserDto(
     val uid: String = "",
     val username: String = "",
@@ -52,9 +49,7 @@ fun UserAccount.toDto(): UserDto = UserDto(
     updatedAt = System.currentTimeMillis()
 )
 
-/**
- * Data Transfer Object untuk reservasi username unik pada collection `usernames/{usernameLower}`.
- */
+// DTO untuk reservasi username di collection usernames/{usernameLower}
 data class UsernameReservationDto(
     val uid: String = "",
     val email: String = "",
